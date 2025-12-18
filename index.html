@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>I'll only kill half</title>
+    <style>
+        :root {
+            --div-size: 80px;
+            --div-color: lightblue;
+            --div-border: 1px solid black;
+        }
+        * {
+            box-sizing: border-box;
+            transition: 0.3s ease-out;
+        }
+        body {
+            margin: 0;
+            font-family: 'tw cen mt','calibri';
+        }
+        .content{
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            flex-direction: column;
+            text-align: center;
+            padding: 20px 12px 50px 12px;
+        }
+        #grid {
+            display: flex;
+            flex-direction: row;
+            flex-wrap: wrap;
+            place-items:center;
+            place-content:center;
+            gap: 12px;
+        }
+        #grid p{
+        	font-size: 20px;
+        }
+        .grid-item {
+		    width: var(--div-size);
+		    height: var(--div-size);
+		    background-color: var(--div-color);
+		    border: var(--div-border);
+		    font-size: 9px;
+		    display: flex;
+		    flex-direction: row;
+		    place-items: center;
+		    place-content: center;
+		    border-radius: 12px;
+		}
+        .grid-item.saveme{
+            box-shadow: 0 0 12px purple inset;
+        }
+        .grid-item img{
+            width: 100%;
+        }
+        button {
+            margin-bottom: 20px;
+            padding: 10px 20px;
+            background-color: #0077ff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 800;
+            font-size: 17px;
+        }
+
+        .red{
+        	background-color: red;
+        }
+        .green{
+        	background-color: lime;
+        }
+        .redtxt{
+        	color: red;
+        }
+        .greentxt{
+        	color: lime;
+        }
+        .norm{
+        	background-color: #eee !important;
+        }
+        .myscore{
+        	display: block;
+        	font-size: 20px;
+        }
+    </style>
+</head>
+<body>
+
+	<div class="content">
+	    <div>
+	    	<h2>YOUR SCORE</h2>
+	    	<span class="myresult"></span>
+	    	<span class="myscore"></span>
+	    	<span class="mycombo"></span>
+	    </div>
+        <div class="pickone">
+            <p>pick who you want to survive or die</p>
+            <button onclick="checksaved(true)" class="greentxt norm">THIS GUY WILL SURVIVE</button>
+            <button onclick="checksaved(false)" class="redtxt norm">THIS GUY WILL DIE</button>
+        </div>
+		<div class="killhalf">
+		    <p>red is dead, green is safe. click here to decide their fate</p>
+		    <button onclick="infinitySnap()">kill half</button>
+		</div>
+	    <div class="hidebodies">
+		    <div>
+		    	<p>click here to hide the bodies and make new ones</p>
+		    	<button onclick="mekdivs()">NEW BATCH</button>
+		    </div>
+		</div>
+	    <div id="grid">
+	        <!-- Generate 25 divs for the grid -->
+	        <div class="grid-item"></div>
+	    </div>
+
+
+	</div>
+
+    <script>
+        // kinda like what thanos did randomly select half the divs and kill them
+        // or just turn them red
+        var items = [];
+        var thegrid = document.querySelector('#grid');
+        var first = document.querySelector('.pickone');
+        var extra = document.querySelector('.hidebodies');
+        var main = document.querySelector('.killhalf');
+        var restxt = document.querySelector('.myresult');
+        var scoretxt = document.querySelector('.myscore');
+        var combotxt = document.querySelector('.mycombo');
+
+		let temparray = [],newarray = [],oldarray = [], anims = [],picked = false,pickedid = 2,survive = false;
+
+		let lastresult = false,combo = 0;
+        let cols = ["black","purple","small","blue","green","purple","red"];
+
+        let score = 0;
+
+        function fillArray(arr,count,defval,mod) {
+            mod = mod == undefined ? 100 : mod;
+            items = [];
+
+            for (var i = 0;i < count;i++){
+            	let v = defval == undefined ? Math.random() * mod : defval;
+                items.push(v);
+            }
+        }
+
+        function mekdivs() {
+        	first.style.display = 'block';
+            extra.style.display = 'none';
+        	main.style.display = 'none';
+
+            thegrid.innerHTML = '';
+            anims = [];
+            picked = false;
+
+            items.forEach((el,id) => {
+                let mm = document.createElement('div');
+                mm.className = "grid-item";
+                mm.innerHTML = `<img src=\"images/guy_${getrandCol()}_2.png\">`;
+
+                mm.addEventListener('click',() => {
+                    saveme(id);
+                });
+
+                thegrid.appendChild(mm);
+
+                // start animation instance
+                let inter = setInterval(() => {
+                    let cn = mm;
+                    if(cn.querySelector('img').src.includes('_ded_')){
+                        clearInterval(inter);
+                        console.log("run over");
+                    } else {
+                        let mno = cn.innerHTML.includes('1') ? '2' : '1';
+                        let cno = !cn.innerHTML.includes('1') ? '2' : '1';
+                        // console.log(`from _${cno}.png and _${mno}.png`);
+                        let newsrc = cn.querySelector('img').src.replace(`_${cno}.png`,`_${mno}.png`);
+                        cn.querySelector('img').src = newsrc;
+                        // console.log(`to ${cn.querySelector('img').src}`);
+                    }
+                },(900 * Math.random() * 0) + 300);
+
+                anims.push(inter);
+            });
+
+            updateScore();
+        }
+
+        function infinitySnap() {
+        	first.style.display = 'none';
+            extra.style.display = 'block';
+        	main.style.display = 'none';
+
+        	temparray = [];newarray = [];oldarray = [];
+        	let divs = thegrid.querySelectorAll('.grid-item');
+
+
+        	temparray = items;
+        	oldarray = temparray;
+        	let count = 0;
+
+        	oldarray.forEach((el,id) => {
+        		if(count < (oldarray.length / 2)){
+        			let randid = Math.floor(Math.random() * temparray.length);
+        			newarray.push(randid);
+        			count += 1;
+        		}
+        	});
+
+        	temparray.forEach((el,id) => {
+                // mm.innerHTML = "<img src=\"images/guy_black_2.png\">";
+                // let what = (newarray.includes(id)) ? "₰" : "※";
+        		let what = (newarray.includes(id)) ? 
+                    divs[id].innerHTML : 
+                    `<img src=\"images/guy_ded_${Math.floor(Math.random() * 2) + 1}.png\">`;
+        		let myclass = (newarray.includes(id)) ? "green" : "red";
+        		divs[id].className = `grid-item ${myclass}`;
+        		divs[id].innerHTML = what;
+        	})
+
+        	// alert(`done count is ${count}`);
+        	checkwin(newarray);
+        }
+
+        function checkwin(narr) {
+        	let lost = survive ? !(narr.includes(pickedid)) : (narr.includes(pickedid));
+        	let wincon = survive ? "survived" : "died";
+        	let losecon = !survive ? "survived" : "died";
+        	let theres = lost ? `you lost, the guy ${losecon}` : `you won, the guy ${wincon}`;
+        	let add = lost ? 0 : 1000;
+
+        	score += add;
+        	combo += (lost) ? 0 : 1;
+        	restxt.innerHTML = theres;
+        	lastresult = !lost;
+
+        	// alert(lost);
+
+        	updateScore();
+        }
+
+        function updateScore() {
+        	scoretxt.innerHTML = `${score}`;
+        	combotxt.innerHTML = `X ${combo}`;
+        }
+
+        function saveme(n) {
+            if(!picked){
+                let items = thegrid.querySelectorAll('.grid-item');
+
+                items.forEach(el => {el.classList.remove('saveme');});
+
+                items[n].classList.add('saveme');
+            } else {
+            	// alert('too late to pick!');
+            }
+        }
+
+        function checksaved(b) {
+            let items = document.querySelectorAll('.grid-item.saveme');
+            if(items.length != 0){
+                picked = true;
+                survive = b;
+
+            	items = document.querySelectorAll('.grid-item');
+
+            	items.forEach((el,id) => {
+            		if(el.className.includes('saveme')){pickedid = id;}
+            	})
+
+                first.style.display = 'none';
+	            extra.style.display = 'none';
+	        	main.style.display = 'block';
+            } else {
+            	alert('pick someone first!');
+            }
+        }
+
+        function roundNumber(floatNum, decimalPlaces) {
+            const factor = Math.pow(10, decimalPlaces);
+            return Math.round(floatNum * factor) / factor;
+        }
+
+        function getrandCol() {
+            let res = Math.floor(Math.random() * cols.length);
+            return cols[res];
+        }
+
+        function tutorial() {
+        	alert("all you have to do is pick one person who will survive or die");
+        }
+
+        fillArray(items,30,undefined,5);
+        mekdivs();
+        tutorial();
+    </script>
+</body>
+</html>

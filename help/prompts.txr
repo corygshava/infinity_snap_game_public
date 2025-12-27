@@ -1,0 +1,38 @@
+[done]----------------------------------
+
+
+===========================================================================================
+
+[failed]-------------------------------
+
+
+===========================================================================================
+
+make it that the boosts are stored in an object "game_boosts" that keeps info in this format 
+
+{
+    icon: "" // the emoji to use
+    name: "" // the name of the boost
+    description: "" // the description
+    cost: ""
+    effect: fun() // function to call (make it async so that posteffect can be called when its done)
+    posteffect: fun() // function to call when effect is done
+    successAlert: "" // what to show if it worked
+    meta: {} // any other necessary data
+}
+
+--------------------
+
+randomise between heroes and villains for each round
+
+-------------------
+
+add an economy object that will have these attributes {
+    score: 0 // the players starting score (updated as the player's score increases)
+    points: 0 // the points the player starts with (its updated as the player's points increases)
+}
+
+-----------------
+
+add a simple persistence feature where the game keeps track of the player's highest score and highest points balance ever achieved via localstorage
+

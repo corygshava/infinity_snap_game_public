@@ -1,0 +1,2778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emoji Survival - Enhanced Edition</title>
+    <style>
+        /* Combined CSS Styles */
+        :root {
+            --div-size: 80px;
+            --primary-color: #e94560;
+            --secondary-color: #4CAF50;
+            --accent-color: #ffd700;
+            --bg-dark: #1a1a2e;
+            --bg-medium: #16213e;
+            --bg-light: #0f3460;
+        }
+        
+        * {
+            box-sizing: border-box;
+            transition: 0.3s ease-out;
+        }
+        
+        body {
+            margin: 0;
+            font-family: 'Arial', sans-serif;
+            background-color: var(--bg-dark);
+            display: flex;
+            min-height: 100vh;
+            color: #fff;
+            overflow-x: hidden;
+        }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: var(--bg-light);
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary-color);
+            border-radius: 5px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #ff2e63;
+        }
+        
+        /* Main Menu Overlay */
+        .menu-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 4000;
+            backdrop-filter: blur(10px);
+        }
+        
+        .menu-content {
+            background: var(--bg-medium);
+            padding: 40px;
+            border-radius: 25px;
+            border: 3px solid var(--primary-color);
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+            position: relative;
+            overflow: hidden;
+            animation: slideUp 0.5s ease-out;
+        }
+        
+        .menu-content h2 {
+            color: var(--accent-color);
+            font-size: 42px;
+            margin: 0 0 30px 0;
+            text-shadow: 0 2px 10px rgba(255, 215, 0, 0.3);
+            background: linear-gradient(45deg, var(--accent-color), #ff9800);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .menu-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin: 30px 0;
+        }
+        
+        .menu-button {
+            padding: 18px 30px;
+            background: linear-gradient(135deg, var(--primary-color), #ff2e63);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 18px;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+            width: 100%;
+        }
+        
+        .menu-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(233, 69, 96, 0.4);
+        }
+        
+        .menu-button.continue {
+            background: linear-gradient(135deg, var(--secondary-color), #45a049) !important;
+        }
+        
+        .menu-button.high-score {
+            background: linear-gradient(135deg, var(--accent-color), #ff9800) !important;
+            color: #000 !important;
+        }
+        
+        .menu-button.exit {
+            background: linear-gradient(135deg, #666, #888) !important;
+        }
+        
+        .menu-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .menu-button:disabled:hover {
+            transform: none;
+            box-shadow: none;
+        }
+        
+        /* High Score Overlay */
+        .high-score-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 4001;
+            backdrop-filter: blur(10px);
+        }
+        
+        .high-score-content {
+            background: var(--bg-medium);
+            padding: 40px;
+            border-radius: 25px;
+            border: 3px solid var(--accent-color);
+            text-align: center;
+            max-width: 600px;
+            width: 90%;
+            position: relative;
+            overflow: hidden;
+            animation: slideUp 0.5s ease-out;
+        }
+        
+        .high-score-content h2 {
+            color: var(--accent-color);
+            font-size: 36px;
+            margin: 0 0 25px 0;
+        }
+        
+        .high-score-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin: 25px 0;
+        }
+        
+        .high-score-item {
+            padding: 15px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .high-score-label {
+            font-size: 14px;
+            color: #a9b7c6;
+            margin-bottom: 8px;
+        }
+        
+        .high-score-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--accent-color);
+        }
+        
+        /* Instructions Overlay */
+        .instructions-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 4002;
+            backdrop-filter: blur(10px);
+        }
+        
+        .instructions-content {
+            background: var(--bg-medium);
+            padding: 40px;
+            border-radius: 25px;
+            border: 3px solid var(--secondary-color);
+            text-align: left;
+            max-width: 700px;
+            width: 90%;
+            position: relative;
+            overflow: hidden;
+            animation: slideUp 0.5s ease-out;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .instructions-content h2 {
+            color: var(--secondary-color);
+            font-size: 36px;
+            margin: 0 0 25px 0;
+            text-align: center;
+        }
+        
+        .instructions-section {
+            margin-bottom: 25px;
+        }
+        
+        .instructions-section h3 {
+            color: var(--accent-color);
+            margin: 0 0 10px 0;
+            font-size: 20px;
+        }
+        
+        .instructions-section p {
+            color: #a9b7c6;
+            line-height: 1.6;
+            margin: 0 0 10px 0;
+        }
+        
+        .instructions-list {
+            margin: 10px 0;
+            padding-left: 20px;
+        }
+        
+        .instructions-list li {
+            color: #a9b7c6;
+            margin-bottom: 8px;
+            line-height: 1.5;
+        }
+        
+        /* Store Panel - Enhanced */
+        .store-panel {
+            width: 320px;
+            background: var(--bg-medium);
+            box-shadow: 2px 0 20px rgba(0,0,0,0.4);
+            padding: 20px;
+            overflow-y: auto;
+            display: none;
+            flex-direction: column;
+            border-right: 3px solid var(--primary-color);
+            position: relative;
+        }
+        
+        .store-panel::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary-color), var(--accent-color), var(--secondary-color));
+        }
+        
+        .store-header {
+            text-align: center;
+            margin-bottom: 25px;
+            position: relative;
+        }
+        
+        .store-header h2 {
+            color: var(--accent-color);
+            margin: 0 0 10px 0;
+            font-size: 26px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+            background: linear-gradient(45deg, var(--primary-color), var(--accent-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .stat-card {
+            background: var(--bg-light);
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            border: 2px solid transparent;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-3px);
+            border-color: var(--accent-color);
+            box-shadow: 0 5px 15px rgba(255, 215, 0, 0.2);
+        }
+        
+        .stat-card h3 {
+            margin: 0 0 8px 0;
+            color: #fff;
+            font-size: 14px;
+            font-weight: normal;
+            opacity: 0.8;
+        }
+        
+        .stat-value {
+            font-size: 28px;
+            font-weight: bold;
+            color: var(--accent-color);
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+        }
+        
+        .lives-value {
+            color: #ff6b6b;
+        }
+        
+        .streak-value {
+            color: #9d4edd;
+        }
+        
+        /* Lives Bar */
+        .lives-container {
+            margin: 15px 0;
+            background: var(--bg-light);
+            padding: 15px;
+            border-radius: 12px;
+            border: 2px solid var(--primary-color);
+        }
+        
+        .lives-bar {
+            height: 10px;
+            background: var(--bg-medium);
+            border-radius: 5px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+        
+        .lives-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ff6b6b, #ff9e00);
+            width: 100%;
+            transition: width 0.5s ease-out;
+        }
+        
+        /* Level Challenge Display - Enhanced */
+        .challenge-display {
+            background: var(--bg-light);
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 25px;
+            border: 2px solid var(--secondary-color);
+            position: relative;
+            overflow: hidden;
+            display: none;
+        }
+        
+        .challenge-display::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--secondary-color), #81C784);
+        }
+        
+        .challenge-display h3 {
+            margin: 0 0 15px 0;
+            color: var(--secondary-color);
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .challenge-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .challenge-info {
+            font-size: 13px;
+            color: #a9b7c6;
+            padding: 8px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 8px;
+        }
+        
+        .challenge-info strong {
+            color: var(--accent-color);
+            font-size: 14px;
+        }
+        
+        .attempt-progress {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin: 15px 0;
+        }
+        
+        .attempt-dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #666;
+            position: relative;
+            transition: all 0.3s;
+        }
+        
+        .attempt-dot.completed {
+            background: var(--secondary-color);
+            box-shadow: 0 0 10px var(--secondary-color);
+        }
+        
+        .attempt-dot.current {
+            background: var(--accent-color);
+            box-shadow: 0 0 15px var(--accent-color);
+            animation: pulse-dot 1.5s infinite;
+        }
+        
+        @keyframes pulse-dot {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+        
+        .level-progress-container {
+            margin-top: 15px;
+        }
+        
+        .level-progress-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            font-size: 12px;
+            color: #a9b7c6;
+        }
+        
+        .level-progress-bar {
+            height: 8px;
+            background: var(--bg-medium);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .level-progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+            width: 0%;
+            transition: width 0.5s ease-out;
+            position: relative;
+        }
+        
+        .level-progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            animation: shimmer 2s infinite;
+        }
+        
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        
+        /* Boost Items - Enhanced */
+        .boost-item {
+            background: var(--bg-light);
+            border-radius: 12px;
+            padding: 18px;
+            margin-bottom: 15px;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .boost-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary-color), transparent);
+        }
+        
+        .boost-item:hover {
+            border-color: var(--primary-color);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(233, 69, 96, 0.3);
+        }
+        
+        .boost-item.godpick {
+            background: linear-gradient(135deg, var(--bg-light) 0%, #9d4edd 50%, #5a189a 100%);
+            border: 2px solid #ff6b6b;
+        }
+        
+        .boost-item.godpick::before {
+            background: linear-gradient(90deg, #ff6b6b, #ff9e00, #ffd700);
+        }
+        
+        .boost-name {
+            color: var(--primary-color);
+            font-weight: bold;
+            font-size: 18px;
+            margin: 0 0 8px 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .boost-item.godpick .boost-name {
+            color: var(--accent-color);
+            text-shadow: 0 0 5px rgba(255, 215, 0, 0.5);
+        }
+        
+        .boost-description {
+            color: #a9b7c6;
+            font-size: 13px;
+            margin: 0 0 15px 0;
+            min-height: 40px;
+            line-height: 1.4;
+        }
+        
+        .boost-item.godpick .boost-description {
+            color: #e0aaff;
+        }
+        
+        .boost-price {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: var(--accent-color);
+            font-weight: bold;
+        }
+        
+        .boost-button {
+            background: linear-gradient(135deg, var(--primary-color), #ff2e63);
+            color: white;
+            border: none;
+            padding: 8px 18px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .boost-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+        
+        .boost-button:hover::before {
+            left: 100%;
+        }
+        
+        .boost-button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(233, 69, 96, 0.4);
+        }
+        
+        .boost-button:disabled {
+            background: #666;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+        
+        .boost-item.godpick .boost-button {
+            background: linear-gradient(135deg, #ff6b6b, #ff9e00);
+            color: #000;
+            font-weight: bold;
+        }
+        
+        /* Main Game Content - Enhanced */
+        .content {
+            flex: 1;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            padding: 25px;
+            overflow-y: auto;
+            background: linear-gradient(135deg, var(--bg-dark) 0%, var(--bg-medium) 100%);
+            position: relative;
+        }
+        
+        .content::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(233, 69, 96, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(76, 175, 80, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 40% 80%, rgba(255, 215, 0, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+        }
+        
+        .game-header {
+            text-align: center;
+            width: 100%;
+            padding: 25px;
+            background: rgba(15, 52, 96, 0.8);
+            border-radius: 20px;
+            margin-bottom: 30px;
+            border: 3px solid var(--primary-color);
+            position: relative;
+            backdrop-filter: blur(10px);
+        }
+        
+        .game-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary-color), var(--accent-color), var(--secondary-color));
+        }
+        
+        .game-header h1 {
+            color: var(--accent-color);
+            margin: 0 0 25px 0;
+            font-size: 42px;
+            text-shadow: 0 2px 10px rgba(255, 215, 0, 0.3);
+            background: linear-gradient(45deg, var(--accent-color), #ff9800);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .score-display {
+            background: rgba(26, 26, 46, 0.9);
+            padding: 25px;
+            border-radius: 15px;
+            display: inline-block;
+            min-width: 320px;
+            border: 2px solid var(--accent-color);
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(5px);
+        }
+        
+        .score-display::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent-color), #ff9800);
+        }
+        
+        .score-display h2 {
+            color: var(--primary-color);
+            margin: 0 0 15px 0;
+            font-size: 22px;
+            text-align: center;
+        }
+        
+        .score-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .score-stat {
+            text-align: center;
+            padding: 10px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 8px;
+        }
+        
+        .score-stat .label {
+            font-size: 12px;
+            color: #a9b7c6;
+            margin-bottom: 5px;
+        }
+        
+        .score-stat .value {
+            font-size: 20px;
+            font-weight: bold;
+            color: var(--accent-color);
+        }
+        
+        /* FLEXBOX CONTAINER FOR CHARACTERS - Enhanced */
+        #character-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            max-width: 1000px;
+            margin-top: 30px;
+            padding: 20px;
+            background: rgba(15, 52, 96, 0.3);
+            border-radius: 20px;
+            border: 2px solid rgba(233, 69, 96, 0.3);
+            position: relative;
+            min-height: 400px;
+        }
+        
+        #character-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, var(--primary-color), transparent);
+        }
+        
+        .character-item {
+            width: var(--div-size);
+            height: var(--div-size);
+            background: linear-gradient(135deg, var(--bg-dark) 0%, var(--bg-light) 100%);
+            border: 2px solid var(--primary-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 20px;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s;
+            flex-shrink: 0;
+        }
+        
+        .character-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary-color), transparent);
+        }
+        
+        .character-item:hover {
+            transform: scale(1.1) rotate(3deg);
+            box-shadow: 0 10px 25px rgba(233, 69, 96, 0.4);
+            z-index: 10;
+        }
+        
+        .character-item.saveme {
+            box-shadow: 0 0 30px var(--accent-color) inset, 0 0 30px rgba(255, 215, 0, 0.6);
+            border-color: var(--accent-color);
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { 
+                transform: scale(1.05);
+                box-shadow: 0 0 15px var(--accent-color) inset, 0 0 20px rgba(255, 215, 0, 0.5); 
+            }
+            50% { 
+                transform: scale(1.1);
+                box-shadow: 0 0 30px var(--accent-color) inset, 0 0 40px rgba(255, 215, 0, 0.7); 
+            }
+            100% { 
+                transform: scale(1.05);
+                box-shadow: 0 0 15px var(--accent-color) inset, 0 0 20px rgba(255, 215, 0, 0.5); 
+            }
+        }
+        
+        .character-item .emoji {
+            font-size: 48px;
+            line-height: 1;
+            user-select: none;
+            display: block;
+            text-align: center;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+        }
+        
+        .character-item.red {
+            background: linear-gradient(135deg, var(--primary-color), #ff2e63) !important;
+            border-color: #ff2e63;
+        }
+        
+        .character-item.green {
+            background: linear-gradient(135deg, var(--secondary-color), #45a049) !important;
+            border-color: #45a049;
+        }
+        
+        .character-item.dead .emoji {
+            opacity: 0.7;
+            filter: grayscale(1) brightness(0.5) drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+        }
+        
+        /* Game Controls - Enhanced */
+        .game-controls {
+            text-align: center;
+            margin: 25px 0;
+            width: 100%;
+            max-width: 800px;
+        }
+        
+        .control-group {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        button {
+            padding: 14px 28px;
+            background: linear-gradient(135deg, var(--primary-color), #ff2e63);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 16px;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+            min-width: 180px;
+        }
+        
+        button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+        
+        button:hover::before {
+            left: 100%;
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(233, 69, 96, 0.4);
+        }
+        
+        .green-btn {
+            background: linear-gradient(135deg, var(--secondary-color), #45a049) !important;
+        }
+        
+        .green-btn:hover {
+            box-shadow: 0 8px 20px rgba(76, 175, 80, 0.4);
+        }
+        
+        .yellow-btn {
+            background: linear-gradient(135deg, var(--accent-color), #ff9800) !important;
+            color: #000 !important;
+        }
+        
+        .yellow-btn:hover {
+            box-shadow: 0 8px 20px rgba(255, 215, 0, 0.4);
+        }
+        
+        .blue-btn {
+            background: linear-gradient(135deg, #2196F3, #1976D2) !important;
+        }
+        
+        .blue-btn:hover {
+            box-shadow: 0 8px 20px rgba(33, 150, 243, 0.4);
+        }
+        
+        /* Menu Button */
+        .menu-button-small {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            padding: 10px 20px;
+            background: linear-gradient(135deg, var(--primary-color), #ff2e63);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+            z-index: 100;
+            transition: all 0.3s;
+            display: none;
+        }
+        
+        .menu-button-small:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(233, 69, 96, 0.4);
+        }
+        
+        /* Overlays - Enhanced */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 3000;
+            backdrop-filter: blur(10px);
+        }
+        
+        .overlay-content {
+            background: var(--bg-medium);
+            padding: 50px;
+            border-radius: 25px;
+            border: 3px solid var(--primary-color);
+            text-align: center;
+            max-width: 600px;
+            width: 90%;
+            position: relative;
+            overflow: hidden;
+            animation: slideUp 0.5s ease-out;
+        }
+        
+        @keyframes slideUp {
+            from {
+                transform: translateY(50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        
+        .overlay-content::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary-color), var(--accent-color), var(--secondary-color));
+        }
+        
+        .overlay-content h2 {
+            color: var(--accent-color);
+            font-size: 52px;
+            margin: 0 0 25px 0;
+            text-shadow: 0 2px 10px rgba(255, 215, 0, 0.3);
+        }
+        
+        .overlay-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin: 30px 0;
+        }
+        
+        .overlay-stat {
+            padding: 15px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .overlay-stat .label {
+            font-size: 14px;
+            color: #a9b7c6;
+            margin-bottom: 8px;
+        }
+        
+        .overlay-stat .value {
+            font-size: 28px;
+            font-weight: bold;
+            color: var(--accent-color);
+        }
+        
+        /* Power-ups System */
+        .powerups-container {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .powerup {
+            width: 60px;
+            height: 60px;
+            background: var(--bg-light);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.3s;
+            position: relative;
+        }
+        
+        .powerup:hover {
+            transform: scale(1.1);
+            border-color: var(--accent-color);
+            box-shadow: 0 5px 15px rgba(255, 215, 0, 0.3);
+        }
+        
+        .powerup .tooltip {
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--bg-dark);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            white-space: nowrap;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+            border: 1px solid var(--primary-color);
+            z-index: 100;
+        }
+        
+        .powerup:hover .tooltip {
+            opacity: 1;
+            visibility: visible;
+            bottom: calc(100% + 10px);
+        }
+        
+        /* Achievement System */
+        .achievements-container {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            z-index: 1000;
+        }
+        
+        .achievement {
+            background: var(--bg-medium);
+            border-radius: 10px;
+            padding: 12px 20px;
+            margin: 10px 0;
+            border-left: 4px solid var(--accent-color);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            animation: slideInLeft 0.5s ease-out;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        @keyframes slideInLeft {
+            from {
+                transform: translateX(-100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        .achievement-icon {
+            font-size: 24px;
+        }
+        
+        .achievement-content {
+            flex: 1;
+        }
+        
+        .achievement-title {
+            font-weight: bold;
+            color: var(--accent-color);
+            margin-bottom: 3px;
+        }
+        
+        .achievement-desc {
+            font-size: 12px;
+            color: #a9b7c6;
+        }
+        
+        /* Combo Meter */
+        .combo-meter {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--bg-medium);
+            border-radius: 15px;
+            padding: 15px;
+            border: 2px solid var(--accent-color);
+            text-align: center;
+            z-index: 1000;
+            min-width: 120px;
+            display: none;
+        }
+        
+        .combo-label {
+            font-size: 12px;
+            color: #a9b7c6;
+            margin-bottom: 5px;
+        }
+        
+        .combo-value {
+            font-size: 32px;
+            font-weight: bold;
+            color: var(--accent-color);
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+        }
+        
+        .combo-multiplier {
+            font-size: 14px;
+            color: var(--secondary-color);
+            margin-top: 5px;
+        }
+        
+        /* Best Stats Section */
+        .best-stats {
+            background: var(--bg-light);
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 25px;
+            border: 2px solid var(--accent-color);
+            width: 100%;
+            max-width: 800px;
+            display: none;
+        }
+        
+        .best-stats h3 {
+            color: var(--accent-color);
+            text-align: center;
+            margin: 0 0 20px 0;
+            font-size: 22px;
+        }
+        
+        .best-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+        
+        .best-stat-card {
+            background: rgba(255,255,255,0.05);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .best-stat-label {
+            font-size: 12px;
+            color: #a9b7c6;
+            margin-bottom: 5px;
+        }
+        
+        .best-stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--accent-color);
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            body {
+                flex-direction: column;
+            }
+            
+            .store-panel {
+                width: 100%;
+                max-height: 500px;
+                border-right: none;
+                border-bottom: 3px solid var(--primary-color);
+            }
+            
+            .stats-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+            
+            .best-stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .character-item {
+                width: 60px;
+                height: 60px;
+            }
+            
+            .character-item .emoji {
+                font-size: 36px;
+            }
+            
+            .game-header h1 {
+                font-size: 28px;
+            }
+            
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .control-group {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            button {
+                min-width: 250px;
+            }
+            
+            .overlay-content {
+                padding: 30px;
+            }
+            
+            .overlay-content h2 {
+                font-size: 36px;
+            }
+            
+            .menu-content, .high-score-content, .instructions-content {
+                padding: 25px;
+            }
+            
+            .menu-content h2, .high-score-content h2, .instructions-content h2 {
+                font-size: 28px;
+            }
+            
+            .high-score-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .character-item {
+                width: 50px;
+                height: 50px;
+            }
+            
+            .character-item .emoji {
+                font-size: 28px;
+            }
+            
+            .store-panel {
+                padding: 15px;
+            }
+            
+            .boost-item {
+                padding: 12px;
+            }
+            
+            .game-header {
+                padding: 15px;
+            }
+            
+            .best-stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        /* Animations */
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        @keyframes glow {
+            0%, 100% { box-shadow: 0 0 10px var(--accent-color); }
+            50% { box-shadow: 0 0 20px var(--accent-color); }
+        }
+        
+        .floating {
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        .glowing {
+            animation: glow 2s ease-in-out infinite;
+        }
+        
+        /* Message System */
+        .message {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-weight: bold;
+            z-index: 2000;
+            animation: slideDown 0.3s ease-out;
+        }
+        
+        @keyframes slideDown {
+            from {
+                transform: translate(-50%, -100%);
+                opacity: 0;
+            }
+            to {
+                transform: translate(-50%, 0);
+                opacity: 1;
+            }
+        }
+        
+        .success-message {
+            background: var(--secondary-color);
+            color: white;
+            border: 2px solid #45a049;
+        }
+        
+        .error-message {
+            background: var(--primary-color);
+            color: white;
+            border: 2px solid #ff2e63;
+        }
+        
+        .info-message {
+            background: var(--accent-color);
+            color: #000;
+            border: 2px solid #ff9800;
+        }
+        
+        /* Disabled State */
+        .game-disabled {
+            pointer-events: none;
+            opacity: 0.7;
+            filter: grayscale(0.5);
+        }
+        
+        /* Fix for button colors */
+        .red-btn {
+            background: linear-gradient(135deg, var(--primary-color), #ff2e63) !important;
+        }
+        
+        .red-btn:hover {
+            box-shadow: 0 8px 20px rgba(233, 69, 96, 0.4);
+        }
+    </style>
+</head>
+<body>
+    <!-- Main Menu -->
+    <div class="menu-overlay" id="mainMenu">
+        <div class="menu-content">
+            <h2>🎮 EMOJI SURVIVAL 🎮</h2>
+            <div class="menu-buttons">
+                <button class="menu-button" id="startButton">🚀 START GAME</button>
+                <button class="menu-button continue" id="continueButton" disabled>▶️ CONTINUE</button>
+                <button class="menu-button" id="instructionsButton">📖 INSTRUCTIONS</button>
+                <button class="menu-button high-score" id="highScoreButton">🏆 HIGH SCORES</button>
+                <button class="menu-button exit" id="exitButton">🚪 EXIT TO MENU</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- High Score Overlay -->
+    <div class="high-score-overlay" id="highScoreOverlay">
+        <div class="high-score-content">
+            <h2>🏆 HIGH SCORES 🏆</h2>
+            <div class="high-score-grid">
+                <div class="high-score-item">
+                    <div class="high-score-label">Best Score</div>
+                    <div class="high-score-value" id="highScoreBest">0</div>
+                </div>
+                <div class="high-score-item">
+                    <div class="high-score-label">Best Streak</div>
+                    <div class="high-score-value" id="highScoreStreak">0</div>
+                </div>
+                <div class="high-score-item">
+                    <div class="high-score-label">Best Combo</div>
+                    <div class="high-score-value" id="highScoreCombo">0</div>
+                </div>
+                <div class="high-score-item">
+                    <div class="high-score-label">Total Attempts</div>
+                    <div class="high-score-value" id="highScoreAttempts">0</div>
+                </div>
+                <div class="high-score-item">
+                    <div class="high-score-label">Max Levels Beaten</div>
+                    <div class="high-score-value" id="highScoreLevels">0</div>
+                </div>
+                <div class="high-score-item">
+                    <div class="high-score-label">Total Wins</div>
+                    <div class="high-score-value" id="highScoreWins">0</div>
+                </div>
+            </div>
+            <button class="menu-button" id="backFromHighScores">← BACK</button>
+        </div>
+    </div>
+
+    <!-- Instructions Overlay -->
+    <div class="instructions-overlay" id="instructionsOverlay">
+        <div class="instructions-content">
+            <h2>📖 HOW TO PLAY</h2>
+            
+            <div class="instructions-section">
+                <h3>🎯 Game Objective</h3>
+                <p>Predict whether your chosen emoji will survive or die when half of all emojis are eliminated. Complete 5 successful attempts per level to advance!</p>
+            </div>
+            
+            <div class="instructions-section">
+                <h3>⚡ Game Flow</h3>
+                <ul class="instructions-list">
+                    <li><strong>Level System:</strong> Start at Level 1, complete 5 attempts to advance</li>
+                    <li><strong>Attempts:</strong> Each level has 5 attempts with increasing difficulty</li>
+                    <li><strong>Points:</strong> Earn 200 points per successful attempt</li>
+                    <li><strong>Lives:</strong> You have 3 lives - lose one on each failed attempt</li>
+                </ul>
+            </div>
+            
+            <div class="instructions-section">
+                <h3>🎮 Controls</h3>
+                <ul class="instructions-list">
+                    <li><strong>Click</strong> an emoji to select it</li>
+                    <li>Choose whether it will <strong>SURVIVE</strong> or <strong>DIE</strong></li>
+                    <li>Press <strong>KILL HALF</strong> to test your prediction</li>
+                    <li>Use <strong>NEXT ATTEMPT</strong> to continue after success</li>
+                    <li>Use <strong>TRY AGAIN</strong> to retry after failure</li>
+                </ul>
+            </div>
+            
+            <div class="instructions-section">
+                <h3>🌟 Power-ups</h3>
+                <ul class="instructions-list">
+                    <li><strong>🎯 Precision Aim:</strong> Highlights best survival chance</li>
+                    <li><strong>✨ Survival Instinct:</strong> Reveals multiple hints</li>
+                    <li><strong>🎲 Lucky Charm:</strong> Increases luck temporarily</li>
+                    <li><strong>👑 Divine Intervention:</strong> Guarantees your prediction</li>
+                </ul>
+            </div>
+            
+            <div class="instructions-section">
+                <h3>🏆 Scoring</h3>
+                <ul class="instructions-list">
+                    <li>Base points: 200 per successful attempt</li>
+                    <li>Combo multiplier: Increases with consecutive wins</li>
+                    <li>Level multiplier: Increases with higher levels</li>
+                    <li>Time bonus: Bonus for completing levels quickly</li>
+                    <li>Combo bonus: Bonus for maintaining combos</li>
+                </ul>
+            </div>
+            
+            <button class="menu-button" id="backFromInstructions">← BACK</button>
+        </div>
+    </div>
+
+    <!-- Menu Button -->
+    <button class="menu-button-small" id="menuButtonSmall">≡ MENU</button>
+
+    <!-- Store Panel -->
+    <div class="store-panel" id="storePanel">
+        <div class="store-header">
+            <h2>⚔️ POWER-UP STORE ⚔️</h2>
+        </div>
+        
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>POINTS</h3>
+                <div class="stat-value points-value" id="pointsValue">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>LIVES</h3>
+                <div class="stat-value lives-value" id="livesValue">3</div>
+            </div>
+            <div class="stat-card">
+                <h3>LEVEL</h3>
+                <div class="stat-value" id="levelValue">1</div>
+            </div>
+            <div class="stat-card">
+                <h3>STREAK</h3>
+                <div class="stat-value streak-value" id="streakValue">0</div>
+            </div>
+        </div>
+        
+        <!-- Lives Bar -->
+        <div class="lives-container">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span style="color: #ff6b6b; font-weight: bold;">LIVES:</span>
+                <span style="color: var(--accent-color); font-weight: bold;" id="livesText">3/3</span>
+            </div>
+            <div class="lives-bar">
+                <div class="lives-fill" id="livesFill" style="width: 100%;"></div>
+            </div>
+        </div>
+        
+        <!-- Level Challenge Display -->
+        <div class="challenge-display" id="challengeDisplay">
+            <h3>🎯 LEVEL CHALLENGE</h3>
+            <div class="challenge-grid">
+                <div class="challenge-info">Attempt: <strong id="currentAttempt">1</strong>/5</div>
+                <div class="challenge-info">Pins: <strong id="requiredPins">25</strong></div>
+                <div class="challenge-info">Points: <strong>200</strong>/attempt</div>
+                <div class="challenge-info">Target: <strong>1000</strong></div>
+            </div>
+            <div class="attempt-progress" id="attemptProgress">
+                <div class="attempt-dot current"></div>
+                <div class="attempt-dot"></div>
+                <div class="attempt-dot"></div>
+                <div class="attempt-dot"></div>
+                <div class="attempt-dot"></div>
+            </div>
+            <div class="level-progress-container">
+                <div class="level-progress-label">
+                    <span>Level Progress</span>
+                    <span id="levelProgressText">0/1000</span>
+                </div>
+                <div class="level-progress-bar">
+                    <div class="level-progress-fill" id="levelProgressFill"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Power-ups -->
+        <div class="boost-item">
+            <div class="boost-name">🎯 Precision Aim</div>
+            <div class="boost-description">Highlights the character with highest survival chance</div>
+            <div class="boost-price">
+                <span>Cost: 1000 points</span>
+                <button class="boost-button" id="precisionAimButton">ACTIVATE</button>
+            </div>
+        </div>
+        <div class="boost-item">
+            <div class="boost-name">✨ Survival Instinct</div>
+            <div class="boost-description">Reveals survival hints for multiple characters</div>
+            <div class="boost-price">
+                <span>Cost: 2500 points</span>
+                <button class="boost-button" id="survivalInstinctButton">ACTIVATE</button>
+            </div>
+        </div>
+        <div class="boost-item">
+            <div class="boost-name">🎲 Lucky Charm</div>
+            <div class="boost-description">Temporarily increases your luck for this round</div>
+            <div class="boost-price">
+                <span>Cost: 5000 points</span>
+                <button class="boost-button" id="luckyCharmButton">ACTIVATE</button>
+            </div>
+        </div>
+        <div class="boost-item godpick">
+            <div class="boost-name">👑 DIVINE INTERVENTION</div>
+            <div class="boost-description">Guarantee your chosen character's fate for this attempt</div>
+            <div class="boost-price">
+                <span>Cost: <span id="godpickPrice">25000</span> points</span>
+                <button class="boost-button" id="divineInterventionButton">ACTIVATE</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Game Content -->
+    <div class="content" id="gameContent">
+        <!-- Combo Meter -->
+        <div class="combo-meter" id="comboMeter">
+            <div class="combo-label">COMBO</div>
+            <div class="combo-value" id="comboValue">0</div>
+            <div class="combo-multiplier" id="comboMultiplier">x1.0</div>
+        </div>
+        
+        <div class="game-header">
+            <h1>🎮 EMOJI SURVIVAL CHALLENGE 🎮</h1>
+            <div class="score-display">
+                <h2>PLAYER STATS</h2>
+                <div class="myresult" id="resultText"></div>
+                <div class="score-stats">
+                    <div class="score-stat">
+                        <div class="label">TOTAL SCORE</div>
+                        <div class="value" id="totalScore">0</div>
+                    </div>
+                    <div class="score-stat">
+                        <div class="label">HIGH COMBO</div>
+                        <div class="value" id="highCombo">0</div>
+                    </div>
+                    <div class="score-stat">
+                        <div class="label">ACCURACY</div>
+                        <div class="value" id="accuracy">0%</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Game Controls -->
+        <div class="game-controls">
+            <div class="pickone" id="pickOneSection">
+                <p style="font-size: 18px; margin-bottom: 20px; color: var(--accent-color);">Select a character, then choose their fate:</p>
+                <div class="control-group">
+                    <button class="green-btn" id="surviveButton">💚 THIS ONE WILL SURVIVE</button>
+                    <button class="red-btn" id="dieButton">💀 THIS ONE WILL DIE</button>
+                </div>
+                <div class="powerups-container" id="activePowerups">
+                    <!-- Active power-ups will appear here -->
+                </div>
+            </div>
+            
+            <div class="killhalf" id="killHalfSection">
+                <p style="font-size: 18px; margin-bottom: 20px; color: var(--accent-color);">Ready to test your prediction?</p>
+                <button class="glowing" id="killHalfButton">⚡ KILL HALF ⚡</button>
+            </div>
+            
+            <div class="try-again-container" id="tryAgainSection">
+                <p style="font-size: 18px; margin-bottom: 20px; color: #ff6b6b;">You have <span id="remainingLives">2</span> lives remaining</p>
+                <button class="yellow-btn" id="tryAgainButton">🔄 TRY AGAIN</button>
+            </div>
+            
+            <div class="hidebodies" id="hideBodiesSection">
+                <div>
+                    <p style="font-size: 18px; margin-bottom: 20px; color: var(--secondary-color);">Ready for the next challenge?</p>
+                    <button class="green-btn" id="nextAttemptButton">🎯 NEXT ATTEMPT</button>
+                    <button class="blue-btn" id="quickRestartButton">⚡ QUICK RESTART</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Character Container -->
+        <div id="character-container">
+            <!-- Character items will be generated here -->
+        </div>
+        
+        <!-- Quick Stats -->
+        <div class="stats-grid" style="margin-top: 30px; max-width: 800px;">
+            <div class="stat-card">
+                <h3>TOTAL WINS</h3>
+                <div class="stat-value" id="totalWins">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>ATTEMPTS</h3>
+                <div class="stat-value" id="totalAttempts">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>BEST STREAK</h3>
+                <div class="stat-value" id="bestStreak">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>LEVELS BEATEN</h3>
+                <div class="stat-value" id="levelsBeaten">0</div>
+            </div>
+        </div>
+        
+        <!-- Best Stats Section -->
+        <div class="best-stats" id="bestStatsSection">
+            <h3>🏆 BEST RECORDS 🏆</h3>
+            <div class="best-stats-grid">
+                <div class="best-stat-card">
+                    <div class="best-stat-label">BEST SCORE</div>
+                    <div class="best-stat-value" id="bestScoreValue">0</div>
+                </div>
+                <div class="best-stat-card">
+                    <div class="best-stat-label">BEST STREAK</div>
+                    <div class="best-stat-value" id="bestStreakValue">0</div>
+                </div>
+                <div class="best-stat-card">
+                    <div class="best-stat-label">BEST COMBO</div>
+                    <div class="best-stat-value" id="bestComboValue">0</div>
+                </div>
+                <div class="best-stat-card">
+                    <div class="best-stat-label">TOTAL ATTEMPTS</div>
+                    <div class="best-stat-value" id="totalAttemptsValue">0</div>
+                </div>
+                <div class="best-stat-card">
+                    <div class="best-stat-label">MAX LEVELS</div>
+                    <div class="best-stat-value" id="maxLevelsValue">0</div>
+                </div>
+                <div class="best-stat-card">
+                    <div class="best-stat-label">TOTAL WINS</div>
+                    <div class="best-stat-value" id="totalWinsValue">0</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Game Over Overlay -->
+    <div class="overlay" id="gameOverOverlay">
+        <div class="overlay-content">
+            <h2>💀 GAME OVER 💀</h2>
+            <p style="color: #a9b7c6; margin-bottom: 30px;">You've exhausted all your lives!</p>
+            <div class="overlay-stats">
+                <div class="overlay-stat">
+                    <div class="label">FINAL LEVEL</div>
+                    <div class="value" id="finalLevel">1</div>
+                </div>
+                <div class="overlay-stat">
+                    <div class="label">FINAL SCORE</div>
+                    <div class="value" id="finalScore">0</div>
+                </div>
+                <div class="overlay-stat">
+                    <div class="label">TOTAL POINTS</div>
+                    <div class="value" id="finalPoints">0</div>
+                </div>
+                <div class="overlay-stat">
+                    <div class="label">HIGH COMBO</div>
+                    <div class="value" id="finalCombo">0</div>
+                </div>
+            </div>
+            <p style="margin: 30px 0; color: var(--accent-color); font-size: 16px;">Your best records have been saved!</p>
+            <div class="control-group" style="justify-content: center;">
+                <button class="green-btn" id="newGameButton">🎮 NEW GAME</button>
+                <button class="blue-btn" id="highScoresFromGameOver">🏆 HIGH SCORES</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Level Complete Overlay -->
+    <div class="overlay" id="levelCompleteOverlay">
+        <div class="overlay-content">
+            <h2>🎉 LEVEL COMPLETE! 🎉</h2>
+            <p style="color: var(--secondary-color); margin-bottom: 30px; font-size: 20px;">You mastered the challenge!</p>
+            <div class="overlay-stats">
+                <div class="overlay-stat">
+                    <div class="label">LEVEL SCORE</div>
+                    <div class="value" id="levelCompleteScore">1000</div>
+                </div>
+                <div class="overlay-stat">
+                    <div class="label">POINTS EARNED</div>
+                    <div class="value" id="levelCompletePoints">1000</div>
+                </div>
+                <div class="overlay-stat">
+                    <div class="label">TIME BONUS</div>
+                    <div class="value" id="timeBonus">+0</div>
+                </div>
+                <div class="overlay-stat">
+                    <div class="label">COMBO BONUS</div>
+                    <div class="value" id="comboBonus">+0</div>
+                </div>
+            </div>
+            <div style="background: rgba(76, 175, 80, 0.1); padding: 15px; border-radius: 12px; margin: 20px 0;">
+                <div style="font-size: 24px; color: var(--accent-color); font-weight: bold;">TOTAL: <span id="totalBonus">1000</span> POINTS</div>
+            </div>
+            <p style="margin: 30px 0; color: var(--accent-color); font-size: 16px;">Ready for the next challenge?</p>
+            <button class="green-btn" id="continueNextLevelButton">🚀 CONTINUE TO NEXT LEVEL</button>
+        </div>
+    </div>
+
+    <!-- Achievements Container -->
+    <div class="achievements-container" id="achievementsContainer"></div>
+
+    <script>
+        // ===========================
+        // GAME STATE MANAGER
+        // ===========================
+        const GameState = {
+            // Core game state
+            initialized: false,
+            gameActive: false,
+            inMenu: true,
+            gamePaused: false,
+            
+            // Game stats
+            points: 0,
+            lives: 3,
+            level: 1,
+            streak: 0,
+            totalWins: 0,
+            totalAttempts: 0,
+            bestStreak: 0,
+            levelsBeaten: 0,
+            highCombo: 0,
+            currentCombo: 0,
+            comboMultiplier: 1.0,
+            accuracy: { total: 0, correct: 0 },
+            
+            // Level challenge
+            currentAttempt: 1,
+            totalAttemptsPerLevel: 5,
+            levelScore: 0,
+            levelTarget: 1000,
+            pinsRequired: 25,
+            
+            // Gameplay state
+            selectedCharacter: null,
+            surviveChoice: null,
+            characters: [],
+            activePowerUps: new Set(),
+            gameOver: false,
+            
+            // Best records
+            bestRecords: {
+                bestScore: 0,
+                bestStreak: 0,
+                bestCombo: 0,
+                totalAttempts: 0,
+                maxLevels: 0,
+                totalWins: 0
+            },
+            
+            // Initialize game state
+            initialize: function() {
+                console.log("Initializing game state...");
+                
+                // Reset all game stats
+                this.points = 0;
+                this.lives = 3;
+                this.level = 1;
+                this.streak = 0;
+                this.totalWins = 0;
+                this.totalAttempts = 0;
+                this.bestStreak = 0;
+                this.levelsBeaten = 0;
+                this.highCombo = 0;
+                this.currentCombo = 0;
+                this.comboMultiplier = 1.0;
+                this.accuracy = { total: 0, correct: 0 };
+                
+                // Level challenge
+                this.currentAttempt = 1;
+                this.levelScore = 0;
+                this.pinsRequired = 25;
+                
+                // Gameplay state
+                this.selectedCharacter = null;
+                this.surviveChoice = null;
+                this.characters = [];
+                this.activePowerUps.clear();
+                this.gameOver = false;
+                this.gameActive = false;
+                this.inMenu = true;
+                this.gamePaused = false;
+                
+                // Load best records
+                this.loadBestRecords();
+                
+                // Update UI
+                this.updateAllDisplays();
+                this.updateContinueButton();
+                
+                console.log("Game state initialized!");
+            },
+            
+            // Load best records from localStorage
+            loadBestRecords: function() {
+                const saved = localStorage.getItem('emojiSurvivalBestRecords');
+                if (saved) {
+                    try {
+                        this.bestRecords = JSON.parse(saved);
+                        console.log("Best records loaded:", this.bestRecords);
+                    } catch (e) {
+                        console.error("Failed to load best records:", e);
+                    }
+                }
+            },
+            
+            // Save best records to localStorage
+            saveBestRecords: function() {
+                try {
+                    localStorage.setItem('emojiSurvivalBestRecords', JSON.stringify(this.bestRecords));
+                    console.log("Best records saved");
+                } catch (e) {
+                    console.error("Failed to save best records:", e);
+                }
+            },
+            
+            // Update a best record if new value is higher
+            updateBestRecord: function(key, value) {
+                if (value > this.bestRecords[key]) {
+                    this.bestRecords[key] = value;
+                    this.saveBestRecords();
+                    return true;
+                }
+                return false;
+            },
+            
+            // Update all UI displays
+            updateAllDisplays: function() {
+                // Update stat cards
+                document.getElementById('pointsValue').textContent = this.points;
+                document.getElementById('livesValue').textContent = this.lives;
+                document.getElementById('levelValue').textContent = this.level;
+                document.getElementById('streakValue').textContent = this.streak;
+                
+                // Update lives bar
+                document.getElementById('livesText').textContent = `${this.lives}/3`;
+                document.getElementById('livesFill').style.width = `${(this.lives / 3) * 100}%`;
+                
+                // Update lives bar color
+                if (this.lives === 3) {
+                    document.getElementById('livesFill').style.background = 'linear-gradient(90deg, #4CAF50, #81C784)';
+                } else if (this.lives === 2) {
+                    document.getElementById('livesFill').style.background = 'linear-gradient(90deg, #FF9800, #FFB74D)';
+                } else if (this.lives === 1) {
+                    document.getElementById('livesFill').style.background = 'linear-gradient(90deg, #F44336, #E57373)';
+                } else {
+                    document.getElementById('livesFill').style.background = 'linear-gradient(90deg, #666, #888)';
+                }
+                
+                // Update challenge display
+                document.getElementById('currentAttempt').textContent = this.currentAttempt;
+                document.getElementById('requiredPins').textContent = this.pinsRequired;
+                document.getElementById('levelProgressText').textContent = `${this.levelScore}/1000`;
+                document.getElementById('levelProgressFill').style.width = `${(this.levelScore / 1000) * 100}%`;
+                
+                // Update progress dots
+                const dots = document.querySelectorAll('.attempt-dot');
+                dots.forEach((dot, index) => {
+                    dot.classList.remove('completed', 'current');
+                    if (index < this.currentAttempt - 1) {
+                        dot.classList.add('completed');
+                    } else if (index === this.currentAttempt - 1) {
+                        dot.classList.add('current');
+                    }
+                });
+                
+                // Update score display
+                document.getElementById('totalScore').textContent = this.points;
+                document.getElementById('highCombo').textContent = this.highCombo;
+                document.getElementById('accuracy').textContent = this.accuracy.total > 0 ? 
+                    `${Math.round((this.accuracy.correct / this.accuracy.total) * 100)}%` : '0%';
+                
+                // Update quick stats
+                document.getElementById('totalWins').textContent = this.totalWins;
+                document.getElementById('totalAttempts').textContent = this.totalAttempts;
+                document.getElementById('bestStreak').textContent = this.bestStreak;
+                document.getElementById('levelsBeaten').textContent = this.levelsBeaten;
+                
+                // Update best records display
+                document.getElementById('bestScoreValue').textContent = this.bestRecords.bestScore;
+                document.getElementById('bestStreakValue').textContent = this.bestRecords.bestStreak;
+                document.getElementById('bestComboValue').textContent = this.bestRecords.bestCombo;
+                document.getElementById('totalAttemptsValue').textContent = this.bestRecords.totalAttempts;
+                document.getElementById('maxLevelsValue').textContent = this.bestRecords.maxLevels;
+                document.getElementById('totalWinsValue').textContent = this.bestRecords.totalWins;
+                
+                // Update high score overlay
+                document.getElementById('highScoreBest').textContent = this.bestRecords.bestScore;
+                document.getElementById('highScoreStreak').textContent = this.bestRecords.bestStreak;
+                document.getElementById('highScoreCombo').textContent = this.bestRecords.bestCombo;
+                document.getElementById('highScoreAttempts').textContent = this.bestRecords.totalAttempts;
+                document.getElementById('highScoreLevels').textContent = this.bestRecords.maxLevels;
+                document.getElementById('highScoreWins').textContent = this.bestRecords.totalWins;
+                
+                // Update combo display
+                if (this.currentCombo >= 2) {
+                    document.getElementById('comboMeter').style.display = 'block';
+                    document.getElementById('comboValue').textContent = this.currentCombo;
+                    document.getElementById('comboMultiplier').textContent = `x${this.comboMultiplier.toFixed(1)}`;
+                } else {
+                    document.getElementById('comboMeter').style.display = 'none';
+                }
+            },
+            
+            // Update continue button state
+            updateContinueButton: function() {
+                const savedGame = localStorage.getItem('emojiSurvivalSave');
+                const continueButton = document.getElementById('continueButton');
+                if (savedGame) {
+                    continueButton.disabled = false;
+                    continueButton.style.opacity = '1';
+                } else {
+                    continueButton.disabled = true;
+                    continueButton.style.opacity = '0.5';
+                }
+            },
+            
+            // Start new game
+            startGame: function() {
+                console.log("Starting new game...");
+                this.initialize();
+                this.gameActive = true;
+                this.inMenu = false;
+                this.gamePaused = false;
+                
+                // Show game UI
+                document.getElementById('mainMenu').style.display = 'none';
+                document.getElementById('storePanel').style.display = 'flex';
+                document.getElementById('gameContent').style.display = 'flex';
+                document.getElementById('challengeDisplay').style.display = 'block';
+                document.getElementById('bestStatsSection').style.display = 'block';
+                document.getElementById('menuButtonSmall').style.display = 'block';
+                
+                // Show pick one section
+                document.getElementById('pickOneSection').style.display = 'block';
+                document.getElementById('killHalfSection').style.display = 'none';
+                document.getElementById('tryAgainSection').style.display = 'none';
+                document.getElementById('hideBodiesSection').style.display = 'none';
+                
+                // Create character grid
+                createCharacterGrid();
+                
+                // Show message
+                showMessage('🎮 Game started! Select a character!', 'success');
+                
+                console.log("New game started successfully!");
+            },
+            
+            // Continue saved game
+            continueGame: function() {
+                console.log("Continuing saved game...");
+                const savedData = localStorage.getItem('emojiSurvivalSave');
+                if (!savedData) {
+                    showMessage('No saved game found!', 'error');
+                    return;
+                }
+                
+                try {
+                    const data = JSON.parse(savedData);
+                    
+                    // Restore game state
+                    this.points = data.points || 0;
+                    this.lives = data.lives || 3;
+                    this.level = data.level || 1;
+                    this.streak = data.streak || 0;
+                    this.totalWins = data.totalWins || 0;
+                    this.totalAttempts = data.totalAttempts || 0;
+                    this.bestStreak = data.bestStreak || 0;
+                    this.levelsBeaten = data.levelsBeaten || 0;
+                    this.highCombo = data.highCombo || 0;
+                    this.currentCombo = data.currentCombo || 0;
+                    this.comboMultiplier = data.comboMultiplier || 1.0;
+                    this.accuracy = data.accuracy || { total: 0, correct: 0 };
+                    
+                    // Level challenge
+                    this.currentAttempt = data.currentAttempt || 1;
+                    this.levelScore = data.levelScore || 0;
+                    this.pinsRequired = data.pinsRequired || 25;
+                    
+                    // Update game state
+                    this.gameActive = true;
+                    this.inMenu = false;
+                    this.gamePaused = false;
+                    this.gameOver = false;
+                    
+                    // Show game UI
+                    document.getElementById('mainMenu').style.display = 'none';
+                    document.getElementById('storePanel').style.display = 'flex';
+                    document.getElementById('gameContent').style.display = 'flex';
+                    document.getElementById('challengeDisplay').style.display = 'block';
+                    document.getElementById('bestStatsSection').style.display = 'block';
+                    document.getElementById('menuButtonSmall').style.display = 'block';
+                    
+                    // Show pick one section
+                    document.getElementById('pickOneSection').style.display = 'block';
+                    document.getElementById('killHalfSection').style.display = 'none';
+                    document.getElementById('tryAgainSection').style.display = 'none';
+                    document.getElementById('hideBodiesSection').style.display = 'none';
+                    
+                    // Update displays
+                    this.updateAllDisplays();
+                    
+                    // Create character grid
+                    createCharacterGrid();
+                    
+                    // Show message
+                    showMessage('🔄 Game continued! Welcome back!', 'success');
+                    
+                    console.log("Game continued successfully!");
+                } catch (e) {
+                    console.error("Failed to load saved game:", e);
+                    showMessage('Failed to load saved game!', 'error');
+                }
+            },
+            
+            // Save current game
+            saveGame: function() {
+                const saveData = {
+                    points: this.points,
+                    lives: this.lives,
+                    level: this.level,
+                    streak: this.streak,
+                    totalWins: this.totalWins,
+                    totalAttempts: this.totalAttempts,
+                    bestStreak: this.bestStreak,
+                    levelsBeaten: this.levelsBeaten,
+                    highCombo: this.highCombo,
+                    currentCombo: this.currentCombo,
+                    comboMultiplier: this.comboMultiplier,
+                    accuracy: this.accuracy,
+                    currentAttempt: this.currentAttempt,
+                    levelScore: this.levelScore,
+                    pinsRequired: this.pinsRequired
+                };
+                
+                try {
+                    localStorage.setItem('emojiSurvivalSave', JSON.stringify(saveData));
+                    this.updateContinueButton();
+                    console.log("Game saved successfully!");
+                } catch (e) {
+                    console.error("Failed to save game:", e);
+                }
+            },
+            
+            // Return to main menu
+            returnToMenu: function() {
+                console.log("Returning to main menu...");
+                
+                // Save game if active
+                if (this.gameActive && !this.gameOver) {
+                    this.saveGame();
+                }
+                
+                // Reset gameplay state
+                this.selectedCharacter = null;
+                this.surviveChoice = null;
+                this.characters = [];
+                this.activePowerUps.clear();
+                
+                // Update game state
+                this.gameActive = false;
+                this.inMenu = true;
+                this.gamePaused = true;
+                
+                // Show menu, hide game
+                document.getElementById('mainMenu').style.display = 'flex';
+                document.getElementById('storePanel').style.display = 'none';
+                document.getElementById('gameContent').style.display = 'none';
+                document.getElementById('menuButtonSmall').style.display = 'none';
+                
+                // Hide all overlays
+                document.getElementById('highScoreOverlay').style.display = 'none';
+                document.getElementById('instructionsOverlay').style.display = 'none';
+                document.getElementById('gameOverOverlay').style.display = 'none';
+                document.getElementById('levelCompleteOverlay').style.display = 'none';
+                
+                console.log("Returned to main menu!");
+            },
+            
+            // Pause game
+            pauseGame: function() {
+                this.gamePaused = true;
+                document.body.classList.add('game-disabled');
+            },
+            
+            // Resume game
+            resumeGame: function() {
+                this.gamePaused = false;
+                document.body.classList.remove('game-disabled');
+            },
+            
+            // Handle game over
+            handleGameOver: function() {
+                console.log("Game over!");
+                
+                // Update best records
+                this.updateBestRecord('bestScore', this.points);
+                this.updateBestRecord('bestStreak', this.bestStreak);
+                this.updateBestRecord('bestCombo', this.highCombo);
+                this.bestRecords.totalAttempts += this.totalAttempts;
+                this.bestRecords.totalWins += this.totalWins;
+                if (this.levelsBeaten > this.bestRecords.maxLevels) {
+                    this.bestRecords.maxLevels = this.levelsBeaten;
+                }
+                this.saveBestRecords();
+                
+                // Update game over overlay
+                document.getElementById('finalLevel').textContent = this.level;
+                document.getElementById('finalScore').textContent = this.points;
+                document.getElementById('finalPoints').textContent = this.points * 2; // Just for display
+                document.getElementById('finalCombo').textContent = this.highCombo;
+                
+                // Show game over overlay
+                document.getElementById('gameOverOverlay').style.display = 'flex';
+                
+                // Update game state
+                this.gameOver = true;
+                this.gameActive = false;
+                this.gamePaused = true;
+                
+                // Clear save data
+                localStorage.removeItem('emojiSurvivalSave');
+                this.updateContinueButton();
+            }
+        };
+
+        // ===========================
+        // GAME INITIALIZATION
+        // ===========================
+        
+        // Track if event listeners are already attached
+        let eventListenersAttached = false;
+        
+        // Initialize the game
+        function initializeGame() {
+            console.log("=== GAME INITIALIZATION STARTED ===");
+            
+            // Initialize game state
+            GameState.initialize();
+            
+            // Attach event listeners only once
+            if (!eventListenersAttached) {
+                attachEventListeners();
+                eventListenersAttached = true;
+                console.log("Event listeners attached");
+            }
+            
+            // Show welcome message
+            setTimeout(() => {
+                showMessage('🎮 Welcome to Emoji Survival! Click START to begin!', 'info');
+            }, 500);
+            
+            console.log("=== GAME INITIALIZATION COMPLETE ===");
+        }
+        
+        // Attach all event listeners
+        function attachEventListeners() {
+            console.log("Attaching event listeners...");
+            
+            // Menu buttons
+            document.getElementById('startButton').addEventListener('click', handleStartGame);
+            document.getElementById('continueButton').addEventListener('click', handleContinueGame);
+            document.getElementById('instructionsButton').addEventListener('click', handleShowInstructions);
+            document.getElementById('highScoreButton').addEventListener('click', handleShowHighScores);
+            document.getElementById('exitButton').addEventListener('click', handleExitToMenu);
+            
+            // Menu button (small)
+            document.getElementById('menuButtonSmall').addEventListener('click', handleShowMainMenu);
+            
+            // Back buttons from overlays
+            document.getElementById('backFromHighScores').addEventListener('click', handleHideHighScores);
+            document.getElementById('backFromInstructions').addEventListener('click', handleHideInstructions);
+            
+            // Game controls
+            document.getElementById('surviveButton').addEventListener('click', () => handleChecksaved(true));
+            document.getElementById('dieButton').addEventListener('click', () => handleChecksaved(false));
+            document.getElementById('killHalfButton').addEventListener('click', handleInfinitySnap);
+            document.getElementById('tryAgainButton').addEventListener('click', handleTryAgain);
+            document.getElementById('nextAttemptButton').addEventListener('click', handleNextAttempt);
+            document.getElementById('quickRestartButton').addEventListener('click', handleQuickRestart);
+            
+            // Power-up buttons
+            document.getElementById('precisionAimButton').addEventListener('click', () => handleBuyPowerUp('precision'));
+            document.getElementById('survivalInstinctButton').addEventListener('click', () => handleBuyPowerUp('survival'));
+            document.getElementById('luckyCharmButton').addEventListener('click', () => handleBuyPowerUp('luck'));
+            document.getElementById('divineInterventionButton').addEventListener('click', () => handleBuyPowerUp('divine'));
+            
+            // Game over and level complete buttons
+            document.getElementById('newGameButton').addEventListener('click', handleStartGame);
+            document.getElementById('highScoresFromGameOver').addEventListener('click', handleShowHighScores);
+            document.getElementById('continueNextLevelButton').addEventListener('click', handleContinueNextLevel);
+            
+            // Keyboard shortcuts
+            document.addEventListener('keydown', handleKeyboardShortcuts);
+            
+            console.log("All event listeners attached!");
+        }
+        
+        // ===========================
+        // EVENT HANDLERS
+        // ===========================
+        
+        function handleStartGame() {
+            console.log("START button clicked");
+            GameState.startGame();
+        }
+        
+        function handleContinueGame() {
+            console.log("CONTINUE button clicked");
+            GameState.continueGame();
+        }
+        
+        function handleShowInstructions() {
+            console.log("INSTRUCTIONS button clicked");
+            document.getElementById('instructionsOverlay').style.display = 'flex';
+            GameState.pauseGame();
+        }
+        
+        function handleHideInstructions() {
+            console.log("BACK from instructions clicked");
+            document.getElementById('instructionsOverlay').style.display = 'none';
+            if (GameState.gameActive && !GameState.gameOver) {
+                GameState.resumeGame();
+            }
+        }
+        
+        function handleShowHighScores() {
+            console.log("HIGH SCORES button clicked");
+            document.getElementById('highScoreOverlay').style.display = 'flex';
+            GameState.pauseGame();
+        }
+        
+        function handleHideHighScores() {
+            console.log("BACK from high scores clicked");
+            document.getElementById('highScoreOverlay').style.display = 'none';
+            if (GameState.gameActive && !GameState.gameOver) {
+                GameState.resumeGame();
+            }
+        }
+        
+        function handleExitToMenu() {
+            console.log("EXIT TO MENU button clicked");
+            GameState.returnToMenu();
+        }
+        
+        function handleShowMainMenu() {
+            console.log("MENU button clicked");
+            GameState.returnToMenu();
+        }
+        
+        function handleChecksaved(survive) {
+            if (GameState.gamePaused || GameState.gameOver) {
+                console.log("Game is paused or over, cannot make choice");
+                return;
+            }
+            
+            if (GameState.selectedCharacter === null) {
+                showMessage('Please select a character first!', 'error');
+                return;
+            }
+            
+            console.log(`Player chose: ${survive ? 'SURVIVE' : 'DIE'}`);
+            
+            GameState.surviveChoice = survive;
+            
+            // Show kill half button
+            document.getElementById('pickOneSection').style.display = 'none';
+            document.getElementById('killHalfSection').style.display = 'block';
+            
+            showMessage(`Prediction: Character will ${survive ? 'SURVIVE' : 'DIE'}!`, 'info');
+        }
+        
+        function handleInfinitySnap() {
+            if (GameState.gamePaused || GameState.gameOver) {
+                console.log("Game is paused or over, cannot snap");
+                return;
+            }
+            
+            if (GameState.selectedCharacter === null) {
+                showMessage('Please select a character first!', 'error');
+                return;
+            }
+            
+            console.log("KILL HALF button clicked");
+            
+            // Hide kill half button
+            document.getElementById('killHalfSection').style.display = 'none';
+            
+            // Perform the snap
+            performInfinitySnap();
+        }
+        
+        function handleTryAgain() {
+            console.log("TRY AGAIN button clicked");
+            document.getElementById('tryAgainSection').style.display = 'none';
+            document.getElementById('pickOneSection').style.display = 'block';
+            GameState.selectedCharacter = null;
+            createCharacterGrid();
+        }
+        
+        function handleNextAttempt() {
+            console.log("NEXT ATTEMPT button clicked");
+            document.getElementById('hideBodiesSection').style.display = 'none';
+            document.getElementById('pickOneSection').style.display = 'block';
+            GameState.selectedCharacter = null;
+            createCharacterGrid();
+            
+            // Show attempt info
+            showMessage(`Attempt ${GameState.currentAttempt}: ${GameState.pinsRequired} pins required`, 'info');
+        }
+        
+        function handleQuickRestart() {
+            console.log("QUICK RESTART button clicked");
+            handleNextAttempt();
+        }
+        
+        function handleBuyPowerUp(type) {
+            if (GameState.gamePaused || GameState.gameOver) {
+                console.log("Game is paused or over, cannot buy power-up");
+                return;
+            }
+            
+            console.log(`Buy power-up: ${type}`);
+            
+            const costs = {
+                precision: 1000,
+                survival: 2500,
+                luck: 5000,
+                divine: 25000
+            };
+            
+            const cost = costs[type];
+            if (GameState.points < cost) {
+                showMessage(`Not enough points! Need ${cost} points.`, 'error');
+                return;
+            }
+            
+            GameState.points -= cost;
+            GameState.activePowerUps.add(type);
+            GameState.updateAllDisplays();
+            
+            showMessage(`Power-up "${type}" activated!`, 'success');
+        }
+        
+        function handleContinueNextLevel() {
+            console.log("CONTINUE TO NEXT LEVEL button clicked");
+            document.getElementById('levelCompleteOverlay').style.display = 'none';
+            
+            // Level up
+            GameState.level++;
+            GameState.currentAttempt = 1;
+            GameState.levelScore = 0;
+            GameState.pinsRequired += 5; // Increase difficulty
+            
+            // Update displays
+            GameState.updateAllDisplays();
+            
+            // Start next attempt
+            handleNextAttempt();
+            
+            showMessage(`🎉 Starting Level ${GameState.level}!`, 'success');
+        }
+        
+        function handleKeyboardShortcuts(e) {
+            // Escape key - show main menu or go back
+            if (e.key === 'Escape') {
+                if (GameState.inMenu) {
+                    // If in menu and an overlay is open, close it
+                    if (document.getElementById('instructionsOverlay').style.display === 'flex') {
+                        handleHideInstructions();
+                    } else if (document.getElementById('highScoreOverlay').style.display === 'flex') {
+                        handleHideHighScores();
+                    }
+                } else {
+                    // If in game, show main menu
+                    handleShowMainMenu();
+                }
+                e.preventDefault();
+            }
+            
+            // Space key - quick restart when appropriate
+            if (e.key === ' ' && document.getElementById('hideBodiesSection').style.display === 'block') {
+                handleNextAttempt();
+                e.preventDefault();
+            }
+            
+            // M key - show menu
+            if (e.key === 'm' || e.key === 'M') {
+                handleShowMainMenu();
+                e.preventDefault();
+            }
+        }
+        
+        // ===========================
+        // GAME FUNCTIONS
+        // ===========================
+        
+        // Create character grid
+        function createCharacterGrid() {
+            const container = document.getElementById('character-container');
+            container.innerHTML = '';
+            GameState.characters = [];
+            
+            console.log(`Creating ${GameState.pinsRequired} characters...`);
+            
+            for (let i = 0; i < GameState.pinsRequired; i++) {
+                const character = document.createElement('div');
+                character.className = 'character-item floating';
+                character.dataset.id = i;
+                character.innerHTML = `<div class="emoji">${getRandomEmoji()}</div>`;
+                
+                character.addEventListener('click', function() {
+                    if (GameState.gamePaused || GameState.gameOver) return;
+                    
+                    // Clear previous selection
+                    document.querySelectorAll('.character-item').forEach(char => {
+                        char.classList.remove('saveme');
+                    });
+                    
+                    // Select this character
+                    character.classList.add('saveme');
+                    GameState.selectedCharacter = i;
+                    
+                    console.log(`Character ${i} selected`);
+                    showMessage(`Selected character ${i + 1}`, 'info');
+                });
+                
+                container.appendChild(character);
+                GameState.characters[i] = character;
+            }
+            
+            console.log("Character grid created");
+        }
+        
+        // Perform the infinity snap
+        function performInfinitySnap() {
+            const totalCharacters = GameState.pinsRequired;
+            const survivorsCount = Math.floor(totalCharacters / 2);
+            
+            // Create array of all indices and shuffle
+            const allIndices = Array.from({length: totalCharacters}, (_, i) => i);
+            for (let i = allIndices.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [allIndices[i], allIndices[j]] = [allIndices[j], allIndices[i]];
+            }
+            
+            // First half are survivors
+            const survivors = allIndices.slice(0, survivorsCount);
+            
+            // Check if selected character survived
+            const selectedSurvived = survivors.includes(GameState.selectedCharacter);
+            const correct = (GameState.surviveChoice && selectedSurvived) || (!GameState.surviveChoice && !selectedSurvived);
+            
+            // Apply visual effects
+            applySnapEffects(survivors);
+            
+            // Handle result after delay
+            setTimeout(() => {
+                handleSnapResult(correct, selectedSurvived);
+            }, 1500);
+        }
+        
+        // Apply visual effects for snap
+        function applySnapEffects(survivors) {
+            const totalCharacters = GameState.pinsRequired;
+            
+            for (let i = 0; i < totalCharacters; i++) {
+                const character = GameState.characters[i];
+                if (!character) continue;
+                
+                const isSurvivor = survivors.includes(i);
+                
+                // Add animation delay
+                character.style.transitionDelay = `${i * 0.05}s`;
+                
+                // Update appearance
+                character.className = `character-item ${isSurvivor ? 'green' : 'red'}`;
+                
+                if (!isSurvivor) {
+                    character.innerHTML = `<div class="emoji">${getDeadEmoji()}</div>`;
+                    character.classList.add('dead');
+                }
+                
+                // Remove selection effect
+                character.classList.remove('saveme');
+                character.classList.remove('floating');
+                
+                // Add snap animation
+                character.style.transform = isSurvivor ? 'scale(1.1)' : 'scale(0.9) rotate(-10deg)';
+                
+                // Reset transform after animation
+                setTimeout(() => {
+                    character.style.transform = '';
+                    character.style.transitionDelay = '';
+                }, 1000);
+            }
+        }
+        
+        // Handle snap result
+        function handleSnapResult(correct, selectedSurvived) {
+            // Update game stats
+            GameState.totalAttempts++;
+            GameState.bestRecords.totalAttempts++;
+            
+            if (correct) {
+                // Success
+                GameState.points += 200;
+                GameState.levelScore += 200;
+                GameState.streak++;
+                GameState.currentCombo++;
+                GameState.accuracy.total++;
+                GameState.accuracy.correct++;
+                
+                // Update combo multiplier
+                GameState.comboMultiplier = 1.0 + (Math.min(GameState.currentCombo, 10) * 0.1);
+                
+                // Update high combo
+                if (GameState.currentCombo > GameState.highCombo) {
+                    GameState.highCombo = GameState.currentCombo;
+                    GameState.updateBestRecord('bestCombo', GameState.highCombo);
+                }
+                
+                // Update best streak
+                if (GameState.streak > GameState.bestStreak) {
+                    GameState.bestStreak = GameState.streak;
+                    GameState.updateBestRecord('bestStreak', GameState.bestStreak);
+                }
+                
+                // Update best score
+                GameState.updateBestRecord('bestScore', GameState.points);
+                
+                // Show success message
+                showMessage('✅ Correct! +200 points!', 'success');
+                
+                // Update attempt
+                GameState.currentAttempt++;
+                
+                // Check if level is complete
+                if (GameState.currentAttempt > GameState.totalAttemptsPerLevel) {
+                    // Level complete
+                    showLevelComplete();
+                } else {
+                    // Show next attempt button
+                    setTimeout(() => {
+                        document.getElementById('hideBodiesSection').style.display = 'block';
+                    }, 1000);
+                }
+            } else {
+                // Failure
+                GameState.lives--;
+                GameState.streak = 0;
+                GameState.currentCombo = 0;
+                GameState.comboMultiplier = 1.0;
+                GameState.accuracy.total++;
+                
+                // Show failure message
+                showMessage(`❌ Wrong! Lost a life! ${GameState.lives} lives remaining`, 'error');
+                
+                // Check if game over
+                if (GameState.lives <= 0) {
+                    GameState.handleGameOver();
+                } else {
+                    // Show try again button
+                    document.getElementById('remainingLives').textContent = GameState.lives;
+                    setTimeout(() => {
+                        document.getElementById('tryAgainSection').style.display = 'block';
+                    }, 1000);
+                }
+            }
+            
+            // Update all displays - FIXED: Changed from updateAllDisplay to updateAllDisplays
+            GameState.updateAllDisplays();
+            
+            // Clear active power-ups
+            GameState.activePowerUps.clear();
+            
+            // Update result text
+            const resultText = correct ? 
+                `✅ Correct! Your character ${selectedSurvived ? 'survived' : 'died'}` : 
+                `❌ Wrong! Your character ${selectedSurvived ? 'survived' : 'died'}`;
+            document.getElementById('resultText').textContent = resultText;
+            
+            // Save game
+            GameState.saveGame();
+        }
+        
+        // Show level complete overlay
+        function showLevelComplete() {
+            const timeBonus = Math.floor(Math.random() * 100); // Mock time bonus
+            const comboBonus = Math.floor(GameState.currentCombo * 10); // Mock combo bonus
+            const totalBonus = 1000 + timeBonus + comboBonus;
+            
+            // Update overlay
+            document.getElementById('levelCompleteScore').textContent = GameState.levelScore;
+            document.getElementById('levelCompletePoints').textContent = totalBonus;
+            document.getElementById('timeBonus').textContent = `+${timeBonus}`;
+            document.getElementById('comboBonus').textContent = `+${comboBonus}`;
+            document.getElementById('totalBonus').textContent = totalBonus;
+            
+            // Add points
+            GameState.points += totalBonus;
+            GameState.totalWins++;
+            GameState.levelsBeaten++;
+            GameState.bestRecords.totalWins++;
+            
+            // Update best records
+            GameState.updateBestRecord('maxLevels', GameState.levelsBeaten);
+            GameState.updateBestRecord('bestScore', GameState.points);
+            
+            // Show overlay
+            document.getElementById('levelCompleteOverlay').style.display = 'flex';
+            
+            // Save game
+            GameState.saveGame();
+        }
+        
+        // ===========================
+        // UTILITY FUNCTIONS
+        // ===========================
+        
+        function getRandomEmoji() {
+            const emojis = ['😀', '😃', '😄', '😁', '😆', '😅', '😂', '🤣', '😊', '😇',
+                          '🥰', '😍', '😘', '😗', '😙', '😚', '😋', '😛', '😝', '😜',
+                          '🧐', '🤓', '😎', '🤩', '🥳', '😏', '😒', '😞', '😔', '😟',
+                          '😕', '🙁', '☹️', '😣', '😖', '😫', '😩', '🥺', '😢', '😭',
+                          '😤', '😠', '😡', '🤬', '🤯', '😳', '🥵', '🥶', '😱', '😨',
+                          '😰', '😥', '😓', '🤗', '🤔', '🤭', '🤫', '🤥', '😶', '😐',
+                          '😑', '😬', '🙄', '😯', '😦', '😧', '😮', '😲', '🥱', '😴',
+                          '🤤', '😪', '😵', '🤐', '🥴', '🤢', '🤮', '🤧', '😷', '🤒',
+                          '🤕', '🤑', '🤠', '😈', '👿', '👹', '👺', '🤡', '💩', '👻',
+                          '💀', '☠️', '👽', '👾', '🤖', '🎃', '😺', '😸', '😹', '😻',
+                          '😼', '😽', '🙀', '😿', '😾'];
+            return emojis[Math.floor(Math.random() * emojis.length)];
+        }
+        
+        function getDeadEmoji() {
+            const deadEmojis = ['💀', '☠️', '👻', '😵', '🤕', '🤢', '🤮', '🥴', '😷', '🤒'];
+            return deadEmojis[Math.floor(Math.random() * deadEmojis.length)];
+        }
+        
+        function showMessage(message, type = 'info') {
+            console.log(`Message: ${message} (${type})`);
+            
+            // Create message element
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}-message`;
+            messageDiv.textContent = message;
+            messageDiv.style.cssText = `
+                position: fixed;
+                top: 20px;
+                left: 50%;
+                transform: translateX(-50%);
+                padding: 12px 24px;
+                border-radius: 10px;
+                font-weight: bold;
+                z-index: 2000;
+                animation: slideDown 0.3s ease-out;
+                background: ${type === 'success' ? '#4CAF50' : type === 'error' ? '#e94560' : '#ffd700'};
+                color: ${type === 'info' ? '#000' : '#fff'};
+                border: 2px solid ${type === 'success' ? '#45a049' : type === 'error' ? '#ff2e63' : '#ff9800'};
+            `;
+            
+            document.body.appendChild(messageDiv);
+            
+            // Remove after 3 seconds
+            setTimeout(() => {
+                if (messageDiv.parentNode) {
+                    messageDiv.remove();
+                }
+            }, 3000);
+        }
+        
+        // ===========================
+        // INITIALIZE ON PAGE LOAD
+        // ===========================
+        
+        // Initialize when DOM is fully loaded
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log("DOM fully loaded and parsed");
+            initializeGame();
+        });
+        
+        // Add error handling
+        window.addEventListener('error', function(e) {
+            console.error("Global error:", e.error);
+            showMessage(`Error: ${e.message}`, 'error');
+        });
+        
+        // Make sure game initializes even if DOM ready event already fired
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initializeGame);
+        } else {
+            initializeGame();
+        }
+        
+        console.log("Game script loaded successfully!");
+    </script>
+</body>
+</html>

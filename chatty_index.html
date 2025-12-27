@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>I'll only kill half — Multiplayer</title>
+    <style>
+        :root {
+            --div-size: 80px;
+            --div-color: lightblue;
+            --div-border: 1px solid black;
+        }
+        * { box-sizing: border-box; transition: 0.2s ease-out; }
+        body { margin: 0; font-family: 'tw cen mt','calibri'; background:#f8fafc; color:#111; }
+        .content{ display:flex; justify-content:center; align-items:flex-start; min-height:100vh; padding:20px; gap:20px; }
+        .panel{ background:white; border-radius:12px; padding:16px; box-shadow:0 6px 18px rgba(0,0,0,0.08); max-width:460px; width:100%; }
+        h2{ margin:0 0 8px 0; font-size:18px; }
+        #grid{ display:flex; flex-wrap:wrap; gap:12px; justify-content:center; padding:12px; }
+        .grid-item { width:var(--div-size); height:var(--div-size); background-color:var(--div-color); border:var(--div-border); font-size:9px; display:flex; align-items:center; justify-content:center; border-radius:12px; cursor:pointer; user-select:none; }
+        .grid-item img{ width:100%; height:100%; object-fit:cover; border-radius:10px; }
+        .grid-item.saveme{ box-shadow: 0 0 12px purple inset; transform:scale(1.02); }
+        .grid-item.red{ background: #e04b4b; }
+        .grid-item.green{ background: #66cc66; }
+        .controls{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
+        button, input, select { padding:8px 10px; border-radius:6px; border:1px solid #ccc; background:white; cursor:pointer; }
+        button.primary { background:#0077ff; color:white; border: none; font-weight:700; }
+        .stat-row{ display:flex; gap:12px; margin-top:8px; align-items:center; flex-wrap:wrap; }
+        .stat{ background:#f1f5f9; padding:8px 10px; border-radius:8px; font-size:14px; }
+        .players-list{ max-height:160px; overflow:auto; margin-top:8px; }
+        .player-item{ display:flex; justify-content:space-between; padding:6px; border-radius:6px; margin-bottom:6px; background:#fff; border:1px solid #eee; }
+        .small{ font-size:12px; color:#555; }
+        .myresult{ font-weight:700; margin-top:10px; display:block; }
+    </style>
+</head>
+<body>
+    <div class="content">
+        <!-- Left: game -->
+        <div class="panel" id="gamePanel" style="flex:1 1 520px;">
+            <h2>YOUR SCORE</h2>
+            <div>
+                <span class="myresult">Result: <span id="resultText">—</span></span>
+                <div class="stat-row">
+                    <div class="stat">Score: <span id="score">0</span></div>
+                    <div class="stat">Combo: <span id="combo">0</span></div>
+                </div>
+            </div>
+
+            <div style="margin-top:12px;" class="controls">
+                <div style="flex:1 1 220px;">
+                    <p class="small">Pick who you want to survive or die</p>
+                    <div style="display:flex; gap:8px;">
+                        <button onclick="checksaved(true)" class="primary">THIS GUY WILL SURVIVE</button>
+                        <button onclick="checksaved(false)">THIS GUY WILL DIE</button>
+                    </div>
+                </div>
+
+                <div style="flex:1 1 200px;">
+                    <p class="small">Round controls</p>
+                    <div style="display:flex; gap:8px;">
+                        <button onclick="requestSnap()" id="snapBtn">kill half</button>
+                        <button onclick="mekdivs()">NEW BATCH</button>
+                    </div>
+                </div>
+            </div>
+
+            <p style="margin:12px 0 6px 0">Red = dead, green = safe. Click an avatar to select them.</p>
+            <div id="grid"></div>
+        </div>
+
+        <!-- Right: multiplayer panel -->
+        <div class="panel" style="width:360px;">
+            <h2>Multiplayer</h2>
+            <div style="display:flex; gap:8px; margin-bottom:8px;">
+                <input id="serverUrl" placeholder="ws://localhost:3000" value="ws://localhost:3000" style="flex:1"/>
+                <button id="connectBtn" class="primary">Connect</button>
+            </div>
+
+            <div class="controls" style="margin-bottom:8px;">
+                <input id="roomId" placeholder="room-id (random if empty)"/>
+                <button onclick="createRoom()" id="createRoomBtn">Create Room</button>
+                <button onclick="joinRoom()" id="joinRoomBtn">Join Room</button>
+            </div>
+
+            <div class="stat-row">
+                <div class="stat">Room: <span id="roomLabel">—</span></div>
+                <div class="stat">Players: <span id="playerCount">0</span></div>
+            </div>
+
+            <div style="margin-top:8px;">
+                <p class="small">Players (live)</p>
+                <div class="players-list" id="playersList"></div>
+            </div>
+
+            <div style="margin-top:12px;">
+                <p class="small">Round stats (global)</p>
+                <div class="stat-row">
+                    <div class="stat">Succeeded: <span id="globalSucc">0</span></div>
+                    <div class="stat">Failed: <span id="globalFail">0</span></div>
+                </div>
+            </div>
+
+            <div style="margin-top:12px;">
+                <p class="small">Connection logs</p>
+                <div id="log" style="max-height:120px; overflow:auto; background:#fff; padding:8px; border-radius:8px; border:1px solid #eee; font-size:13px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    /*************************************************************************
+     * Multiplayer WebRTC + UI integration for your "kill half" game
+     *
+     * - Uses a WebSocket signaling server for exchanging offers/answers/ICE.
+     * - Each client opens an RTCPeerConnection per peer and a reliable DataChannel "game".
+     * - Room creator becomes host. Host runs the snap and broadcasts results.
+     * - All game actions and stats sync through data channels.
+     *
+     * Files:
+     * - index.html (this file)
+     * - server.js (Node signaling server, see provided file)
+     *
+     *************************************************************************/
+
+    // ---------------------------------------------------------------------
+    // Utilities & state
+    // ---------------------------------------------------------------------
+    const clientId = (() => Math.random().toString(36).slice(2,9))();
+    let isConnectedToSignaler = false;
+    let ws = null;
+    let serverUrl = document.getElementById('serverUrl').value;
+    let roomId = null;
+    let isHost = false;
+    const peers = {}; // peerId -> { pc, dc, connected }
+    const players = {}; // playerId -> { id, name, pickedId, survive, connected }
+
+    // Game core state (from your original file)
+    var items = [];
+    var thegrid = null;
+    let temparray = [], newarray = [], oldarray = [], anims = [], picked = false, pickedid = 2, survive = false;
+    let lastresult = false, combo = 0;
+    let cols = ["black","purple","small","blue","green","purple","red"];
+    let score = 0;
+
+    // UI refs
+    const resultText = () => document.getElementById('resultText');
+    const scoreEl = () => document.getElementById('score');
+    const comboEl = () => document.getElementById('combo');
+    const playerCountEl = () => document.getElementById('playerCount');
+    const roomLabelEl = () => document.getElementById('roomLabel');
+    const playersListEl = () => document.getElementById('playersList');
+    const globalSuccEl = () => document.getElementById('globalSucc');
+    const globalFailEl = () => document.getElementById('globalFail');
+    const logEl = () => document.getElementById('log');
+    const connectBtn = document.getElementById('connectBtn');
+    const serverInput = document.getElementById('serverUrl');
+
+    // Signaler helpers
+    function log(msg){ const p = document.createElement('div'); p.textContent = msg; logEl().appendChild(p); logEl().scrollTop = logEl().scrollHeight; }
+    function safeSend(obj){ if(ws && isConnectedToSignaler){ ws.send(JSON.stringify(obj)); } }
+
+    // ---------------------------------------------------------------------
+    // Signaling: connect, create/join room
+    // ---------------------------------------------------------------------
+    connectBtn.onclick = () => {
+        if (!isConnectedToSignaler) {
+            serverUrl = serverInput.value.trim();
+            connectToSignaler(serverUrl);
+        } else {
+            ws.close();
+        }
+    };
+
+    function connectToSignaler(url){
+        ws = new WebSocket(url);
+        ws.onopen = () => {
+            isConnectedToSignaler = true;
+            connectBtn.textContent = 'Disconnect';
+            log('[signaler] connected');
+            safeSend({type:'hello', clientId});
+        };
+        ws.onclose = () => {
+            isConnectedToSignaler = false;
+            connectBtn.textContent = 'Connect';
+            log('[signaler] disconnected');
+        };
+        ws.onerror = (e) => { log('[signaler] error'); console.error(e); };
+        ws.onmessage = (ev) => {
+            const msg = JSON.parse(ev.data);
+            handleSignalerMessage(msg);
+        };
+    }
+
+    function createRoom(){
+        if(!isConnectedToSignaler){ alert('Connect to signaling server first'); return; }
+        roomId = document.getElementById('roomId').value || Math.random().toString(36).slice(2,8);
+        safeSend({type:'create', roomId, clientId});
+    }
+    function joinRoom(){
+        if(!isConnectedToSignaler){ alert('Connect to signaling server first'); return; }
+        roomId = document.getElementById('roomId').value || prompt('Enter room id');
+        if(!roomId) return;
+        safeSend({type:'join', roomId, clientId});
+    }
+
+    // ---------------------------------------------------------------------
+    // Signaler message handling
+    // ---------------------------------------------------------------------
+    async function handleSignalerMessage(msg){
+        // messages: created, joined, peers, offer, answer, ice, peer-left, error
+        if(msg.type === 'created'){
+            isHost = true;
+            roomLabelEl().textContent = roomId;
+            log(`[room] created ${roomId} (you are host)`);
+            addLocalPlayer();
+            updatePlayersUI();
+        } else if(msg.type === 'joined'){
+            isHost = false;
+            roomLabelEl().textContent = roomId;
+            log(`[room] joined ${roomId}`);
+            addLocalPlayer();
+            updatePlayersUI();
+        } else if(msg.type === 'peers'){
+            // peers: array of other clientIds already in room
+            log('[room] peers: ' + JSON.stringify(msg.peers));
+            for(const other of msg.peers){
+                if(other === clientId) continue;
+                await createPeerConnection(other, true);
+            }
+        } else if(msg.type === 'offer'){
+            const from = msg.from;
+            await createPeerConnection(from, false);
+            await peers[from].pc.setRemoteDescription(new RTCSessionDescription(msg.offer));
+            const answer = await peers[from].pc.createAnswer();
+            await peers[from].pc.setLocalDescription(answer);
+            safeSend({type:'answer', to: from, from: clientId, answer});
+        } else if(msg.type === 'answer'){
+            const from = msg.from;
+            await peers[from].pc.setRemoteDescription(new RTCSessionDescription(msg.answer));
+        } else if(msg.type === 'ice'){
+            const from = msg.from;
+            try {
+                await peers[from].pc.addIceCandidate(msg.candidate);
+            } catch(e){
+                console.warn('addIceCandidate error', e);
+            }
+        } else if(msg.type === 'peer-left'){
+            const id = msg.clientId;
+            if(peers[id]) {
+                peers[id].pc.close();
+                delete peers[id];
+                delete players[id];
+                updatePlayersUI();
+                log(`[peer] ${id} left`);
+            }
+        } else if(msg.type === 'error'){
+            alert(msg.message || 'Signaler error');
+        }
+    }
+
+    // ---------------------------------------------------------------------
+    // Peer connection + data channel setup
+    // ---------------------------------------------------------------------
+    async function createPeerConnection(otherClientId, initiate){
+        if(peers[otherClientId]) return;
+        const pc = new RTCPeerConnection({
+            iceServers: [{urls: 'stun:stun.l.google.com:19302'}]
+        });
+
+        peers[otherClientId] = { pc, dc: null, connected:false };
+
+        pc.onicecandidate = (ev) => {
+            if(ev.candidate){
+                safeSend({ type:'ice', to: otherClientId, from: clientId, candidate: ev.candidate });
+            }
+        };
+
+        pc.onconnectionstatechange = () => {
+            if(pc.connectionState === 'failed' || pc.connectionState === 'disconnected' || pc.connectionState === 'closed'){
+                log(`[pc] ${otherClientId} state ${pc.connectionState}`);
+                // mark peer disconnected
+                if(peers[otherClientId]) peers[otherClientId].connected = false;
+                updatePlayersUI();
+            }
+        };
+
+        // If remote creates data channel, catch it
+        pc.ondatachannel = (ev) => {
+            const ch = ev.channel;
+            setupDataChannel(otherClientId, ch);
+        };
+
+        if(initiate){
+            // we are the initiator: create data channel
+            const dc = pc.createDataChannel('game', {ordered:true});
+            setupDataChannel(otherClientId, dc);
+
+            const offer = await pc.createOffer();
+            await pc.setLocalDescription(offer);
+            safeSend({ type:'offer', to: otherClientId, from: clientId, offer });
+        }
+    }
+
+    function setupDataChannel(peerId, dc){
+        peers[peerId].dc = dc;
+        dc.onopen = () => {
+            peers[peerId].connected = true;
+            // exchange initial presence
+            sendToPeer(peerId, { type:'presence', id: clientId, name: clientId, pickedId, survive });
+            // request peer to send their presence
+            sendToPeer(peerId, { type:'request-presence' });
+            updatePlayersUI();
+            log(`[dc] open ${peerId}`);
+        };
+        dc.onclose = () => {
+            peers[peerId].connected = false;
+            updatePlayersUI();
+            log(`[dc] close ${peerId}`);
+        };
+        dc.onmessage = (ev) => {
+            try {
+                const msg = JSON.parse(ev.data);
+                handlePeerMessage(peerId, msg);
+            } catch(e){
+                console.warn('invalid peer message', ev.data);
+            }
+        };
+    }
+
+    function broadcast(obj){
+        for(const pid in peers){
+            if(peers[pid].dc && peers[pid].dc.readyState === 'open'){
+                peers[pid].dc.send(JSON.stringify(obj));
+            }
+        }
+    }
+
+    function sendToPeer(pid, obj){
+        if(peers[pid] && peers[pid].dc && peers[pid].dc.readyState === 'open'){
+            peers[pid].dc.send(JSON.stringify(obj));
+        }
+    }
+
+    // ---------------------------------------------------------------------
+    // Peer message handling (game events)
+    // ---------------------------------------------------------------------
+    function handlePeerMessage(from, msg){
+        // message types:
+        // presence, request-presence, box_click, pick_made, snap_request, snap_result, round_result, full_state
+        if(msg.type === 'presence'){
+            players[msg.id] = { id: msg.id, name: msg.name || msg.id, pickedId: msg.pickedId, survive: msg.survive, connected: true };
+            updatePlayersUI();
+        } else if(msg.type === 'request-presence'){
+            sendToPeer(from, { type:'presence', id: clientId, name: clientId, pickedId, survive });
+        } else if(msg.type === 'box_click'){
+            // someone clicked a box - highlight briefly
+            highlightBox(msg.boxId, 900);
+            log(`[event] ${msg.id} clicked box ${msg.boxId}`);
+        } else if(msg.type === 'pick_made'){
+            // update player pick
+            if(!players[msg.id]) players[msg.id] = { id: msg.id, name: msg.id, pickedId: msg.pickedId, survive: msg.survive, connected:true };
+            players[msg.id].pickedId = msg.pickedId;
+            players[msg.id].survive = msg.survive;
+            updatePlayersUI();
+        } else if(msg.type === 'snap_request'){
+            // a client asked host to run snap
+            log(`[event] snap requested by ${msg.id}`);
+            if(isHost) {
+                runHostSnap();
+            } else {
+                log('[event] not host: ignoring snap_request');
+            }
+        } else if(msg.type === 'snap_result'){
+            // host broadcasted the round result (grid indices that survived)
+            applySnapResult(msg);
+        } else if(msg.type === 'round_result'){
+            // per-player success/fail counts
+            if(msg.summary){
+                globalSuccEl().textContent = msg.summary.succeeded;
+                globalFailEl().textContent = msg.summary.failed;
+            }
+            if(msg.playerResults){
+                // update local players names with success/fail flag
+                for(const p of msg.playerResults){
+                    if(!players[p.id]) players[p.id] = { id: p.id, name: p.id, connected:true };
+                    players[p.id].lastRound = p.result;
+                }
+                updatePlayersUI();
+            }
+        } else if(msg.type === 'full_state'){
+            // sync full state (host -> new client)
+            if(msg.state){
+                // update UI grid quickly: set each index class to red/green
+                applySnapResult(msg.state);
+            }
+        }
+    }
+
+    // ---------------------------------------------------------------------
+    // Game message helpers: emit events to peers
+    // ---------------------------------------------------------------------
+    function emitBoxClick(boxId){
+        // local UI update
+        highlightBox(boxId, 600);
+        // broadcast
+        broadcast({ type:'box_click', id: clientId, boxId });
+    }
+
+    function emitPickMade(){
+        broadcast({ type:'pick_made', id: clientId, pickedId, survive });
+    }
+
+    function requestSnap(){
+        // only host runs snap. if not host, send host a request (broadcast - host will catch it).
+        if(isHost){
+            runHostSnap();
+        } else {
+            // broadcast request - host should process
+            broadcast({ type:'snap_request', id: clientId });
+            log('[snap] requested host to run snap');
+        }
+    }
+
+    // ---------------------------------------------------------------------
+    // Host snap logic (uses your existing infinitySnap() but executed by host)
+    // ---------------------------------------------------------------------
+    function runHostSnap(){
+        // produce the newarray: choose random half
+        temparray = items.slice();
+        oldarray = temparray;
+        newarray = [];
+        let half = Math.floor(oldarray.length / 2);
+        const indices = Array.from({length: oldarray.length}, (_,i)=>i);
+        // shuffle and pick first half as survivors
+        for(let i = indices.length - 1; i > 0; i--){
+            const j = Math.floor(Math.random() * (i + 1));
+            [indices[i], indices[j]] = [indices[j], indices[i]];
+        }
+        const survivors = new Set(indices.slice(0, half));
+        // build snapshot to broadcast: for each index, true if survived
+        const survivedArray = Array.from({length: oldarray.length}, (_,i) => survivors.has(i));
+        // host applies locally and broadcasts
+        const snapPayload = { type:'snap_result', by: clientId, survived: survivedArray, timestamp: Date.now() };
+        applySnapResult(snapPayload);
+        broadcast(snapPayload);
+
+        // compute per-player results and broadcast summary (succeeded / failed counts)
+        const playerResults = [];
+        let succeeded = 0, failed = 0;
+        // include local player & peers: players object may be incomplete; include clientId too
+        const allPlayers = Object.assign({}, players);
+        allPlayers[clientId] = allPlayers[clientId] || { id: clientId, name: clientId, pickedId, survive };
+
+        for(const pid in allPlayers){
+            const p = allPlayers[pid];
+            const pick = ('pickedId' in p) ? p.pickedId : null;
+            const pickSurvive = ('survive' in p) ? p.survive : null;
+            let result = 'no-pick';
+            if(pick !== null && pickSurvive !== null){
+                const pickSurvived = survivedArray[pick];
+                const success = pickSurvive ? pickSurvived : !pickSurvived;
+                result = success ? 'succeeded' : 'failed';
+                if(success) succeeded++; else failed++;
+            }
+            playerResults.push({ id: pid, result });
+        }
+
+        const summary = { succeeded, failed };
+        broadcast({ type:'round_result', summary, playerResults });
+        // also apply to local UI
+        globalSuccEl().textContent = succeeded;
+        globalFailEl().textContent = failed;
+    }
+
+    // ---------------------------------------------------------------------
+    // Apply snap results to local grid UI
+    // ---------------------------------------------------------------------
+    function applySnapResult(msg){
+        // msg can be {type:'snap_result', survived: [bool,...]} or older format
+        const survived = msg.survived || msg.state || [];
+        const divs = thegrid.querySelectorAll('.grid-item');
+        divs.forEach((div, idx) => {
+            if(survived[idx]){
+                div.classList.remove('red');
+                div.classList.add('green');
+                // restore image if needed
+                if(div.querySelector('img') && div.querySelector('img').src.includes('_ded_')){
+                    // replace with a non-dead variant
+                    div.querySelector('img').src = div.querySelector('img').src.replace(/_ded_\d\.png$/,'_2.png').replace(/_1\.png|_2\.png$/,'_2.png');
+                }
+            } else {
+                div.classList.remove('green');
+                div.classList.add('red');
+                // make dead image
+                if(div.querySelector('img')){
+                    const base = div.querySelector('img').src.replace(/(_ded_\d\.png|_1\.png|_2\.png)$/,'');
+                    div.querySelector('img').src = base + `_ded_${(Math.floor(Math.random()*2)+1)}.png`;
+                }
+            }
+        });
+
+        // if message includes summary, update global stats
+        if(msg.summary){
+            globalSuccEl().textContent = msg.summary.succeeded;
+            globalFailEl().textContent = msg.summary.failed;
+        }
+    }
+
+    // ---------------------------------------------------------------------
+    // UI helpers (grid creation, highlighting, etc.) - adapted from your original script
+    // ---------------------------------------------------------------------
+    function fillArray(arr,count,defval,mod) {
+        mod = mod == undefined ? 100 : mod;
+        items = [];
+        for (var i = 0;i < count;i++){
+            let v = defval == undefined ? Math.random() * mod : defval;
+            items.push(v);
+        }
+    }
+
+    function mekdivs() {
+        // reset UI and state
+        const firstPanel = document.querySelector('.killhalf');
+        const extra = document.querySelector('.hidebodies');
+        const main = document.querySelector('.killhalf');
+
+        // reset original controls
+        picked = false;
+        pickedid = 2;
+        survive = false;
+        temparray = []; newarray = []; oldarray = []; anims = [];
+
+        thegrid.innerHTML = '';
+        items.forEach((el,id) => {
+            let mm = document.createElement('div');
+            mm.className = "grid-item";
+            // If you have images/guy_<col>_2.png available, this will use them.
+            mm.innerHTML = `<img src="images/guy_${getrandCol()}_2.png" alt="guy">`;
+
+            mm.addEventListener('click',() => {
+                saveme(id);
+                emitBoxClick(id); // broadcast click
+            });
+
+            thegrid.appendChild(mm);
+
+            // start basic swap animation (kept simple)
+            let inter = setInterval(() => {
+                if(!mm.querySelector('img')) return;
+                let src = mm.querySelector('img').src;
+                if(src.includes('_ded_')) {
+                    clearInterval(inter);
+                } else {
+                    mm.querySelector('img').src = src.includes('_1.png') ? src.replace('_1.png','_2.png') : src.replace('_2.png','_1.png');
+                }
+            }, 900);
+
+            anims.push(inter);
+        });
+
+        updateScore();
+    }
+
+    function highlightBox(id, ms=600){
+        const items = thegrid.querySelectorAll('.grid-item');
+        if(!items[id]) return;
+        items[id].classList.add('saveme');
+        setTimeout(()=> items[id].classList.remove('saveme'), ms);
+    }
+
+    function infinitySnap() {
+        // local call wrapped to let host handle snaps
+        requestSnap();
+    }
+
+    function checkwin(narr) {
+        let lost = survive ? !(narr.includes(pickedid)) : (narr.includes(pickedid));
+        let wincon = survive ? "survived" : "died";
+        let losecon = !survive ? "survived" : "died";
+        let theres = lost ? `you lost, the guy ${losecon}` : `you won, the guy ${wincon}`;
+        let add = lost ? 0 : 1000;
+
+        score += add;
+        combo += (lost) ? 0 : 1;
+        resultText().textContent = theres;
+        lastresult = !lost;
+        updateScore();
+    }
+
+    function updateScore() {
+        scoreEl().textContent = `${score}`;
+        comboEl().textContent = `${combo}`;
+    }
+
+    function saveme(n) {
+        if(!picked){
+            let items = thegrid.querySelectorAll('.grid-item');
+            items.forEach(el => {el.classList.remove('saveme');});
+            items[n].classList.add('saveme');
+            // store pick locally and broadcast
+            picked = true;
+            pickedid = n;
+            // survive is not set until player chooses checksaved(true/false)
+            emitBoxClick(n);
+            emitPickMade();
+        } else {
+            // too late
+        }
+    }
+
+    function checksaved(b) {
+        let itemsSel = document.querySelectorAll('.grid-item.saveme');
+        if(itemsSel.length != 0){
+            picked = true;
+            survive = b;
+
+            // find index
+            let itemsAll = document.querySelectorAll('.grid-item');
+            itemsAll.forEach((el,id) => {
+                if(el.className.includes('saveme')){ pickedid = id; }
+            });
+
+            // send pick to peers
+            emitPickMade();
+
+            // If client is host we show run button (host sees same UI)
+            // UI flow: after pick, they can ask host to run snap (or host runs)
+            log(`[pick] you picked index ${pickedid} to ${survive ? 'survive' : 'die'}`);
+        } else {
+            alert('pick someone first!');
+        }
+    }
+
+    function roundNumber(floatNum, decimalPlaces) {
+        const factor = Math.pow(10, decimalPlaces);
+        return Math.round(floatNum * factor) / factor;
+    }
+
+    function getrandCol() {
+        let res = Math.floor(Math.random() * cols.length);
+        return cols[res];
+    }
+
+    function tutorial() {
+        // no intrusive alert here
+        log('Tip: pick one person then choose survive or die. Host controls the snap.');
+    }
+
+    // ---------------------------------------------------------------------
+    // Player list UI
+    // ---------------------------------------------------------------------
+    function addLocalPlayer(){
+        players[clientId] = { id: clientId, name: clientId, pickedId, survive, connected:true };
+        updatePlayersUI();
+    }
+
+    function updatePlayersUI(){
+        // refresh list
+        const list = playersListEl();
+        list.innerHTML = '';
+        let count = 0;
+        for(const pid in players){
+            count++;
+            const p = players[pid];
+            const el = document.createElement('div');
+            el.className = 'player-item';
+            el.innerHTML = `<div style="font-weight:700">${p.name}${pid===clientId? ' (you)': ''}${pid===Object.keys(peers)[0] && isHost? ' (host)': ''}</div>
+                            <div style="text-align:right">
+                                <div class="small">${p.pickedId !== undefined ? 'pick: ' + p.pickedId : ''}</div>
+                                <div class="small">${p.survive !== undefined ? (p.survive? 'chose survive' : 'chose die') : ''}</div>
+                                <div class="small">${p.lastRound ? ('last: ' + p.lastRound) : ''}</div>
+                            </div>`;
+            list.appendChild(el);
+        }
+        playerCountEl().textContent = Object.keys(players).length;
+        // ensure local presence broadcast
+        if(isConnectedToSignaler) broadcast({ type:'presence', id: clientId, name: clientId, pickedId, survive });
+    }
+
+    // ---------------------------------------------------------------------
+    // Initialization and boot
+    // ---------------------------------------------------------------------
+    window.addEventListener('load', () => {
+        // prepare grid and initial items
+        thegrid = document.getElementById('grid');
+        fillArray(items, 30, undefined, 5);
+        mekdivs();
+        tutorial();
+    });
+
+    // Expose some functions to the global scope so buttons work
+    window.mekdivs = mekdivs;
+    window.infinitySnap = infinitySnap;
+    window.checksaved = checksaved;
+    window.requestSnap = requestSnap;
+
+    </script>
+</body>
+</html>
